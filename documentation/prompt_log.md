@@ -142,3 +142,8 @@ Assistant: Claude (Claude Code / Claude app, model Opus 5.5), used as a planning
 **What it did:** Recorded the decision: the club-size measure is called "squad market value", never "budget", because it estimates player worth, not club money. Updated the proposal's Room-to-grow row. Started the GitHub browser sign-in (gh auth login) and sent Carlo the one-time code steps.
 **Files:** documentation/proposal.md, documentation/prompt_log.md
 **Note:** CAUGHT (Carlo insisted on an honest variable name instead of the assistant's "budget" label); KEY
+
+### 2026-12-12 2:38 PM PT · GitHub setup (Part 3, Prompt 3.2)
+**Prompt:** "yes"
+**What it did:** After Carlo signed in to GitHub in the browser: connected git to GitHub, set the commit identity (Ian Carlo Soto, GitHub no-reply email), ran git init, confirmed raw data/scratch are ignored and no secrets are committed, made the first commit, and on Carlo's explicit yes created the public repo https://github.com/IanCarlo24/buan314-370-project-soto and pushed. Verified GitHub and local have the same commit.
+**Files:** documentation/prompt_log.md
