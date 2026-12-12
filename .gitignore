@@ -1,0 +1,15 @@
+# raw data is fetched by scripts/01_download.R (files too large for GitHub)
+data/raw/
+scratch/
+transfermarkt-datasets/
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db
+*.log
+*.aux
+.env
+*.key
+*.pem
+credentials*
