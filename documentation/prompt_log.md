@@ -147,3 +147,8 @@ Assistant: Claude (Claude Code / Claude app, model Opus 5.5), used as a planning
 **Prompt:** "yes"
 **What it did:** After Carlo signed in to GitHub in the browser: connected git to GitHub, set the commit identity (Ian Carlo Soto, GitHub no-reply email), ran git init, confirmed raw data/scratch are ignored and no secrets are committed, made the first commit, and on Carlo's explicit yes created the public repo https://github.com/IanCarlo24/buan314-370-project-soto and pushed. Verified GitHub and local have the same commit.
 **Files:** documentation/prompt_log.md
+
+### 2026-12-12 2:40 PM PT · Session wrap-up
+**Prompt:** "tomorrow"
+**What it did:** Paused for the day. Next session (Dec 13): scripts/01_download.R, then 02_clean.R with cleaning decisions (118 duplicates, 445 future-dated rows) brought to Carlo for approval first.
+**Files:** documentation/prompt_log.md
