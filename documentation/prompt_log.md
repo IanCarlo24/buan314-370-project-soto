@@ -176,3 +176,8 @@ Assistant: Claude (Claude Code / Claude app, model Opus 5.5), used as a planning
 **What it did:** Kept the 53 missing-market-value rows blank. Checked the idea of setting them to 0: they were bought from *other* clubs' youth or B teams (median age 18.7, e.g. Chelsea U23, Barça U19), not promoted from the club's own academy, so 0 would be a false value and would make the fee premium equal to the whole fee. Confirmed the 30 June 2024 transfer cutoff. Explained that the valuation window is counted from each player's own transfer date (the last valuation 18-30 months later), not from a calendar date, so post-Euro 2024 value growth is already captured: 967 of the 3,771 outcome values are dated after the Euro 2024 final.
 **Files:** documentation/wrangling_log.md, prompt_log.md
 **Note:** PUSHBACK (value 0 rejected, with evidence); KEY (decisions b and c closed)
+
+### 2026-12-19 4:30 PM PT · Figure titles (Part 7)
+**Prompt:** "can you elaborate a little more in what. you want from me? provide examples as well"
+**What it did:** Explained finding titles vs descriptive titles and why the wording is Carlo's call. Sent all 7 figures, with the key numbers and counts behind each and a draft finding title for each, for Carlo to accept, rewrite or keep neutral.
+**Files:** documentation/prompt_log.md
