@@ -250,3 +250,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Prompt:** "what are my next steps from here"
 **What it did:** Gave Carlo an ordered list of what remains, about 3 hours in total: compile both zips in Overleaf; rewrite the CARLO-REVIEW paragraphs; put the problem statements in his own words; fill in the eda_plan.md columns; write the recommendation and postmortem slides; fill in postmortem.md; then a final pass by the assistant (add the PDFs to the repo, check links and consistency).
 **Files:** documentation/prompt_log.md
+
+### 2026-12-19 6:39 PM PT · Overleaf compile error fixed
+**Prompt:** (screenshot of the Overleaf slide log: "LaTeX Error: Command \EUR already defined", line 13; overfull box at line 127)
+**What it did:** Removed the duplicate \newcommand{\EUR} line from slides.tex and main.tex (the eurosym package already defines \EUR), shortened the squad-value footnote on the club slide to fix the overfull box, and rebuilt both Overleaf zips. The error came from my never test-compiling the LaTeX locally.
+**Files:** presentation/slides.tex, report/static/main.tex, both zips, documentation/prompt_log.md
+**Note:** ASSIST-ERR
