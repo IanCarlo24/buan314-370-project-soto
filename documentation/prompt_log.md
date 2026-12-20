@@ -298,3 +298,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Note:** KEY (Carlo's own expectations and findings)
 - Follow-up (1:50 PM PT): Carlo reworded row 7 and wrote the NOTE. He used 78% because his report text still said 45 of 58; after the club-ID fix it is 45 of 56 = 80%, so I wrote 80% and told him why. **Note:** CAUGHT (stale number)
 - Follow-up (1:52 PM PT): Carlo changed the EDA NOTE to "The expectations (E) are what I believed before the analysis, written down after the first results came in." (his words; more accurate about timing). **Note:** KEY
+
+### 2026-12-20 3:54 PM PT · Carlo's recommendation bullets
+**Prompt:** "* Buy players from one of the leagues outside of +€1.20 in value per €1 of fee. * Buy Players 22-24 as these players hav ea significantly lower flop percentage but still have time and room to grow in value. These players avoid being penalized by the -€1.04m per year of age as harshly as other as well. * buy players with market value of over €5m in order to lower the likelihood of a flop. * Buy defenders or midfielders for less risk or attackers for more possible gains but make sure they got over 1000 minutes played the year prior their signing."
+**What it did:** Checked each bullet against the data. Checked his 1,000-minute rule: signings with 1,000+ prior minutes flopped 15.7% (n = 2,087) vs 28.4% (n = 1,684). Flagged that the €5m finding is about the fee, not market value, and that it is a trade-off (fee ≥ €5m: 18.0% flops, median value created -€1.17m, n = 2,120; under €5m: 25.7%, +€0.5m, n = 1,651). Flagged that the age slope is the same for every year. Checked the attacker upside: 90th percentile of value created is €16.6m for attackers vs €13.3m for defenders. Offered a tightened version of his bullets for him to edit or accept.
+**Files:** documentation/prompt_log.md
+**Note:** PUSHBACK (bullet 3)
