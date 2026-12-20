@@ -48,6 +48,7 @@ Processed file: `data/processed/transfers_analysis.csv` (one row = one paid tran
 | squad_market_value_eur / _m | number | **Squad market value** = sum of those players' market values. An estimate of player worth, not club money; never called a budget | EUR / EUR millions | player_valuations | 04 |
 
 ## club_ranking.csv (scripts/04_squad_value.R; has_outcome rows)
+One row per buying club (grouped by buying_club_id). The transfers table spells some clubs two ways (e.g. "Frankfurt" / "E. Frankfurt"); buying_club is the club's most common spelling among its signings. Before 2026-12-20 the ranking grouped by name as well, which split 22 clubs into two rows.
 
 | Variable | Definition |
 |---|---|

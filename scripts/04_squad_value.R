@@ -41,6 +41,11 @@ ranking <- tr |>
   filter(has_outcome) |>
   left_join(select(squad, club_id, season_start, squad_market_value_eur),
             by = c("buying_club_id" = "club_id", "season_start")) |>
+  # The transfers table spells some clubs two ways (e.g. "Frankfurt" / "E. Frankfurt").
+  # Group by club id only, and label each club with its most common spelling.
+  group_by(buying_club_id) |>
+  mutate(buying_club = names(which.max(table(buying_club))),
+         buying_league = names(which.max(table(buying_league)))) |>
   group_by(buying_club_id, buying_club, buying_league) |>
   summarise(
     signings              = n(),

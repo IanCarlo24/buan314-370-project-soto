@@ -140,7 +140,7 @@ p5 <- ggplot(d5, aes(avg_squad_market_value_m, total_value_created_m)) +
   scale_y_continuous(labels = scales::label_number(prefix = "€", suffix = "m", big.mark = ","),
                      expand = expansion(mult = 0.12)) +
   scale_size_area(max_size = 6, name = "Signings") +
-  labs(title = "Smaller clubs bought smarter: Frankfurt, Lille and Brighton created 1.6 to 2.1 times\ntheir squad market value, about as much in euros as Liverpool or Dortmund",
+  labs(title = "Smaller clubs bought smarter: Frankfurt, Lille and Brighton created 1.6 to 2.2 times\ntheir squad market value, about as much in euros as Liverpool or Dortmund",
        x = "Average squad market value in seasons it signed players",
        y = "Total value created by signings",
        caption = paste0(src_caption, " Clubs with 10+ signings with an outcome (", nrow(d5), " clubs). Labels: top and bottom 5.")) +
