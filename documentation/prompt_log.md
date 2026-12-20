@@ -256,3 +256,4 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What it did:** Removed the duplicate \newcommand{\EUR} line from slides.tex and main.tex (the eurosym package already defines \EUR), shortened the squad-value footnote on the club slide to fix the overfull box, and rebuilt both Overleaf zips. The error came from my never test-compiling the LaTeX locally.
 **Files:** presentation/slides.tex, report/static/main.tex, both zips, documentation/prompt_log.md
 **Note:** ASSIST-ERR
+- Follow-up (6:42 PM PT): the \renewcommand fix I offered failed in Overleaf, because eurosym's \EUR takes an argument. Told Carlo to delete the line instead, matching the GitHub copy. ASSIST-ERR.
