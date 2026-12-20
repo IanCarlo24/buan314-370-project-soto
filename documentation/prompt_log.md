@@ -297,3 +297,4 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Files:** documentation/eda_plan.md, documentation/prompt_log.md
 **Note:** KEY (Carlo's own expectations and findings)
 - Follow-up (1:50 PM PT): Carlo reworded row 7 and wrote the NOTE. He used 78% because his report text still said 45 of 58; after the club-ID fix it is 45 of 56 = 80%, so I wrote 80% and told him why. **Note:** CAUGHT (stale number)
+- Follow-up (1:52 PM PT): Carlo changed the EDA NOTE to "The expectations (E) are what I believed before the analysis, written down after the first results came in." (his words; more accurate about timing). **Note:** KEY
