@@ -245,3 +245,8 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What it did:** On Carlo's yes, turned on GitHub Pages (main branch, /docs folder) and checked that the live page loads (HTTP 200): https://iancarlo24.github.io/buan314-370-project-soto/. Added the two real signings (Otávio to Frankfurt, N'Guessan to Liverpool) to 07_models.R as model_real_cases.csv, with the source of every input and comparison groups of similar past signings. Added them to the report (new table and CARLO-REVIEW paragraph), the slides (new slide) and the HTML page. Added the live link to the README, the report's title page and the page itself.
 **Files:** scripts/07_models.R, 08_report_assets.R, 09_html_data.R, report/static/*, presentation/*, docs/index.html, README.md, documentation/codebook.md, prompt_log.md, output/tables/model_real_cases.csv
 **Note:** KEY
+
+### 2026-12-19 6:24 PM PT · Next steps
+**Prompt:** "what are my next steps from here"
+**What it did:** Gave Carlo an ordered list of what remains, about 3 hours in total: compile both zips in Overleaf; rewrite the CARLO-REVIEW paragraphs; put the problem statements in his own words; fill in the eda_plan.md columns; write the recommendation and postmortem slides; fill in postmortem.md; then a final pass by the assistant (add the PDFs to the repo, check links and consistency).
+**Files:** documentation/prompt_log.md
