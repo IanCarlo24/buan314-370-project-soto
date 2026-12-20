@@ -13,9 +13,9 @@
 \usepackage{float}
 \usepackage{caption}
 \usepackage{eurosym}
-\usepackage{enumitem}
 \usepackage{amsmath}
 \usepackage{xurl}
+\usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \setlist{itemsep=2pt, topsep=4pt}
 \captionsetup{font=small, labelfont=bf}
@@ -39,8 +39,8 @@ Code and data pipeline: \url{https://github.com/IanCarlo24/buan314-370-project-s
 
 %=====================================================================
 \section{Executive summary}
-%CARLO-WRITTEN (Carlo's final wording, 2026-12-20)
-For this report I looked at 5,031 paid transfers into Premier League, LaLiga, Serie A, Bundesliga and Ligue 1 clubs from 2013/14 to 2025/26, which adds up to \EUR57.3bn in fees. For the 3,771 signings made up to 2023/24, I compared what the club paid with the player's market value about two years later, which is what I'm calling \emph{value created}. I also flagged the \emph{true flops}, meaning players who lost resale value and were in the bottom third of key contributions for their position.
+
+  For this report I looked at 5,031 paid transfers into Premier League, LaLiga, Serie A, Bundesliga and Ligue 1 clubs from 2013/14 to 2025/26, which adds up to \EUR57.3bn in fees. For the 3,771 signings made up to 2023/24, I compared what the club paid with the player's market value about two years later, which is what I'm calling `value created'. I also flagged the `true flops', meaning players who lost resale value and were in the bottom third of key contributions for their position.
 
 \begin{itemize}
   \item The typical signing roughly holds its value (median value created of \EUR0.08m), but 46\% of signings (1,732 of 3,771) still lost resale value, and 21.4\% (806) were true flops.
@@ -53,15 +53,14 @@ For this report I looked at 5,031 paid transfers into Premier League, LaLiga, Se
 %=====================================================================
 \section{Problem statements}
 
-\paragraph{Descriptive.} A club's sporting director needs to see how transfer fees compared with what players delivered in the two seasons after the move (market value change, minutes, goals, assists and clean sheets), across position, age, fee size, where the player came from, and buying club. The aim is to learn which kinds of signings, and which clubs, create value and which produce true flops.
+\paragraph{Descriptive.} A club's sporting director needs to see how transfer fees compare with what players actually delivered in the two seasons after the move, meaning their market value change, minutes, goals, assists and clean sheets. This has to be broken down by position, age, fee size, where the player came from, and the club that bought them. The goal is to figure out which kinds of signings, and which clubs, tend to create value and which ones tend to end up as true flops.
 
-\paragraph{Predictive.} At the moment a deal is agreed, using only what is known then (fee, market value at signing, age, position, previous-12-month minutes, goals and assists, where the player came from, buying league), the director wants two estimates:
+\paragraph{Predictive.} At the moment a deal is agreed, the director wants two estimates, using only what is known at that point: the fee, market value at signing, age, position, minutes, goals and assists in the previous 12 months, where the player came from, and the buying league.
 \begin{itemize}
-  \item \textbf{Regression:} value created in euros = market value about two years after the transfer minus the fee.
-  \item \textbf{Classification:} true flop (yes/no) = the player lost resale value (value two years later below the fee) \emph{and} was in the bottom third of key contributions for his position over those two years. Key contributions: forwards and midfielders = goals + assists; defenders = clean sheets + goals + assists; goalkeepers = clean sheets. A clean sheet = the team conceded 0 while the player played 60+ minutes.
+  \item \textbf{Regression:} value created in euros, which is the player's market value about two years after the transfer minus the fee.
+  \item \textbf{Classification:} whether the player is a true flop (yes/no). A true flop is a player who lost resale value (value two years later below the fee) \emph{and} was in the bottom third of key contributions for his position over those two years. Key contributions are goals + assists for forwards and midfielders, clean sheets + goals + assists for defenders, and clean sheets for goalkeepers. A clean sheet counts when the team conceded 0 goals while the player was on the pitch for 60+ minutes.
 \end{itemize}
-
-\paragraph{Prescriptive (proposal only).} Given those predictions, which targets should the club sign, and up to what fee, to maximize expected value created, subject to a fixed transfer budget and the squad's position needs? Section~\ref{sec:next} sketches how this could be done.
+\paragraph{Prescriptive (proposal only).} Once the club has those predictions, the next question is which targets it should actually sign, and up to what fee, to get the most expected value created while staying within a fixed transfer budget and covering the squad's position needs. Section~\ref{sec:next} sketches out how this could be done.
 
 %=====================================================================
 \section{Data and provenance}
@@ -105,9 +104,8 @@ Unless noted, figures use the 3,771 signings with a two-year outcome; every bar 
 \includegraphics[width=\textwidth]{figures/fig01_spend_by_season_league.pdf}
 \caption{Total fees per season by league (all 5,031 signings).}
 \end{figure}
-%CARLO-REVIEW
-Spending on paid transfers grew from \EUR1.4bn in 2013/14 to \EUR7.7bn in 2025/26, with a dip in 2020/21 (\EUR3.5bn, the Covid season). Premier League clubs paid 43\% of all fees. %CARLO-REVIEW alternative explanation
-Part of the growth is inflation in market prices generally, not only more or bigger deals; the counts per season are in the data table of the interactive report.
+Spending on paid transfers grew from \EUR1.4bn in 2013/14 to \EUR7.7bn in 2025/26, with a dip in 2020/21 (\EUR3.5bn, the Covid season). Premier League clubs paid 43\% of all fees. 
+Part of this growth comes from market prices going up in general, not only from clubs making more deals or bigger ones. If you want to see how many transfers there were each season, those counts are in the data table of the interactive report.
 
 \subsection{Where the player came from}
 \begin{figure}[H]
@@ -115,9 +113,7 @@ Part of the growth is inflation in market prices generally, not only more or big
 \includegraphics[width=\textwidth]{figures/fig02_value_per_eur_by_source.pdf}
 \caption{Value created per euro of fee, by where the player came from.}
 \end{figure}
-%CARLO-REVIEW
-The largest value creation per euro comes from leagues outside the data's tracked competitions (+\EUR1.20 per \EUR1 of fee, n = 305), ahead of youth, reserve and second-tier players (+\EUR0.54, n = 795) and players from tracked leagues (+\EUR0.10, n = 2,671). Clubs are applying ``buy small, sell big'', without necessarily selling: this is value on paper. %CARLO-REVIEW alternative explanation
-An alternative explanation: these players start with low or missing Transfermarkt valuations, so a first proper valuation after a good season can look like value creation even if the player did not improve.
+The most value created per euro comes from players signed from leagues outside the competitions tracked in the data (+\EUR1.20 per \EUR1 of fee, n = 305). Youth, reserve and second-tier players come next (+\EUR0.54, n = 795), and players from tracked leagues come last (+\EUR0.10, n = 2,671). This looks like clubs following a ``buy small, sell big'' approach, but without necessarily selling, so this is value on paper. There is another possible explanation, though. A lot of these players start with low or missing Transfermarkt valuations, so their first proper valuation after a good season can look like value created even if the player did not actually improve.
 
 \subsection{Age}
 \begin{figure}[H]
@@ -125,19 +121,14 @@ An alternative explanation: these players start with low or missing Transfermark
 \includegraphics[width=\textwidth]{figures/fig03_flop_rate_by_age.pdf}
 \caption{True flop rate by age at signing.}
 \end{figure}
-%CARLO-REVIEW
-Players aged 21 and under are the riskiest buys: 32\% became true flops (n = 810). The next two age groups flop 12 and 14 percentage points less often (20\% for 22--24, n = 1,306; 18\% for 25--27, n = 1,036), and clubs buy 61\% and 28\% more of them than under-22s: a lower flop rate with room still to grow. Whether clubs choose this on purpose cannot be seen in the data. %CARLO-REVIEW alternative explanation
-An alternative explanation is playing time: young signings play fewer minutes in their first two years, so they land in the bottom third of contributions more easily, whatever their quality.
-
+Players aged 21 and under are the riskiest buys, with 32\% of them becoming true flops (n = 810). The next two age groups flop 12 and 14 percentage points less often (20\% for 22--24, n = 1,306; 18\% for 25--27, n = 1,036), and clubs buy 61\% and 28\% more of them than under-22s. In a sense, these players offer a lower flop rate while still having room to grow, but whether clubs actually choose them for that reason is not something the data can show. Playing time could also explain part of this. Young signings tend to play fewer minutes in their first two years, so they end up in the bottom third of contributions more easily, whatever their actual quality is.
 \subsection{Fee premium}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig04_flop_rate_by_premium_and_fee.pdf}
 \caption{True flop rate by fee premium (fee minus market value at signing), split by fee size.}
 \end{figure}
-%CARLO-REVIEW
-What first looks like overpaying does not necessarily mean a flop. Premium groups differ in fee size, so the chart splits cheap and expensive deals. Under \EUR5m, the flop rate rises from 12\% to 37\% as the premium grows; at \EUR5m or more it only moves from 13\% to 19\%. At a higher fee, the premium adds far less flop risk. %CARLO-REVIEW alternative explanation
-An alternative explanation: expensive signings are usually given more minutes to justify the fee, which protects them from the low-contribution half of the flop definition.
+What looks like overpaying at first does not necessarily end in a flop. The premium groups differ in fee size, so the chart splits cheap and expensive deals. Under \EUR5m, the flop rate goes from 12\% to 37\% as the premium grows, but at \EUR5m or more it only moves from 13\% to 19\%. So at higher fees, a bigger premium goes with far less extra flop risk. There is another possible explanation for this, though. Expensive signings usually get more minutes so the club can justify the fee, which protects them from the low-contribution half of the flop definition.
 
 \subsection{Clubs and squad market value}
 \begin{figure}[H]
@@ -145,9 +136,7 @@ An alternative explanation: expensive signings are usually given more minutes to
 \includegraphics[width=\textwidth]{figures/fig05_club_value_vs_squad_mv.pdf}
 \caption{Total value created by each club vs its average squad market value (113 clubs with 10+ signings).}
 \end{figure}
-%CARLO-REVIEW
-Smaller clubs were more careful and calculated with their signings. Among clubs with below-median squad market value, 52 of 57 (91\%) created positive value, against 45 of 56 (80\%) of the larger clubs. Frankfurt (+\EUR349m on an average squad market value of \EUR180m), Lille (+\EUR329m on \EUR154m) and Brighton (+\EUR337m on \EUR212m) created value worth about twice their squad market value, on a par with Liverpool (+\EUR326m on \EUR587m) and Dortmund (+\EUR377m on \EUR422m). Table~\ref{tab:clubs} lists the top and bottom ten. %CARLO-REVIEW alternative explanation
-An alternative explanation: smaller clubs buy cheaper, younger players, who gain value more often (Figures~2--3), so part of the gap may come from the type of signing rather than better judgement; big clubs also buy at prices already near the top of a player's value.
+Smaller clubs created value more consistently. Among clubs with a below-median squad market value, 52 of 57 (91\%) created positive value, compared with 45 of 56 (80\%) of the larger clubs. Frankfurt (+\EUR343m on an average squad market value of \EUR180m), Lille (+\EUR335m on \EUR154m) and Brighton (+\EUR337m on \EUR212m) each created value worth 1.6 to 2.2 times their average squad market value, which is about as much in absolute terms as Liverpool (+\EUR326m on \EUR587m) or Dortmund (+\EUR370m on \EUR422m). Table~\ref{tab:clubs} lists the top and bottom ten. That said, this does not necessarily mean smaller clubs have better judgement. They tend to buy cheaper, younger players, who gain value more often (Figures~2--3), so part of the gap may come from the type of signing. Big clubs may also be buying players closer to their peak value, although in this data their signings' values grew by the same median 25\%.
 
 \begin{table}[H]
 \centering
@@ -162,9 +151,7 @@ An alternative explanation: smaller clubs buy cheaper, younger players, who gain
 \includegraphics[width=0.85\textwidth]{figures/fig06_correlation_heatmap.pdf}
 \caption{Correlations between information known at signing and the two outcomes.}
 \end{figure}
-%CARLO-REVIEW
-Nothing known at signing truly tells whether a player will flop. The strongest link with a true flop is prior-12-month minutes ($r = -0.18$); the strongest with value created is the fee ($r = -0.26$), partly because the fee is part of the value-created formula. %CARLO-REVIEW alternative explanation
-Correlations only capture straight-line links; the age pattern, for example, is U-shaped, so a weak correlation can hide a real curved relationship.
+No single fact known at signing reliably predicts whether a player will flop. The strongest link with a true flop is minutes played in the previous 12 months ($r = -0.18$), and the strongest link with value created is the fee ($r = -0.26$), partly because the fee is part of the value-created formula itself. One thing to keep in mind, though, is that correlations only pick up straight-line relationships. The age pattern, for example, is U-shaped, so a weak correlation can hide a real relationship that is curved.
 
 \subsection{Position}
 \begin{figure}[H]
@@ -172,9 +159,7 @@ Correlations only capture straight-line links; the age pattern, for example, is 
 \includegraphics[width=\textwidth]{figures/fig07_value_created_by_position.pdf}
 \caption{Value created by position: median and middle 50\% of signings.}
 \end{figure}
-%CARLO-REVIEW
-The typical attacker signing loses value (median $-$\EUR0.25m, n = 1,177), while the typical defender gains it (+\EUR0.50m, n = 1,195). Defenders are mainly cheaper (median fee \EUR5m vs \EUR8m for attackers); clubs pay above market value for both about equally often (57\% vs 59\%). %CARLO-REVIEW alternative explanation
-An alternative explanation is how contributions and values are measured: attackers' market values react strongly to goals, so a poor scoring run cuts their value more than a defender's.
+The typical attacker signing loses value (median $-$\EUR0.25m, n = 1,177), while the typical defender gains it (+\EUR0.50m, n = 1,195). The main difference is that defenders are cheaper (median fee of \EUR5m vs \EUR8m for attackers), since clubs pay above market value for both about equally often (57\% vs 59\%). Part of this could also come from how values are measured, though. Attackers' market values react strongly to goals, so a bad scoring run cuts their value a lot more than it would for a defender.
 
 \begin{table}[H]
 \centering
@@ -186,7 +171,7 @@ An alternative explanation is how contributions and values are measured: attacke
 \section{Predictive models}
 Both models are ordinary least squares regressions fitted on all 3,771 signings with an outcome (3,716 used; 55 have a blank market value or birth date). There is no train/test split and no automatic variable selection. The classification model is a linear probability model: the target is coded 1 = true flop, 0 = not, and its prediction is read as the probability of a flop. The prediction is made at the moment the deal is agreed, so only information known then is used.
 
-\paragraph{Predictors and why.} %CARLO-REVIEW
+\paragraph{Predictors and why.} 
 \begin{itemize}
   \item \emph{Fee} and \emph{fee premium}: the two strongest correlations with value created ($r = -0.26$ and $-0.22$), and the premium story in Figure~4.
   \item \emph{Age at signing}: value created falls steadily with age and the flop rate is highest for under-22s (Figure~3).
@@ -214,11 +199,11 @@ P(true flop) $= 0.579 - 0.0031\,\text{fee} + 0.0026\,\text{premium} - 0.0075\,\t
 \resizebox{\textwidth}{!}{\input{tables/model_coefficients.tex}}
 \end{table}
 
-\paragraph{What the slopes mean.} %CARLO-REVIEW
-Holding the other predictors fixed: each extra \EUR1m of fee goes with \EUR0.18m less value created and a 0.3-point lower flop probability; each extra \EUR1m of premium with \EUR0.26m less value created and a 0.26-point higher flop probability; each extra year of age with \EUR1.04m less value created and a 0.75-point lower flop probability. Every extra 1,000 prior-12-month minutes goes with \EUR0.97m more value created and a 3.2-point lower flop probability. Signings into LaLiga, Ligue 1 and the Bundesliga have a 6--8 point lower flop probability than Premier League signings, and defenders and midfielders 5--7 points lower than attackers. Position, league and source make no clear difference to value created (p $>$ 0.1).
+\paragraph{What the slopes mean.} 
+When the other predictors are held fixed, each extra \EUR1m of fee goes with \EUR0.18m less value created and a 0.3-point lower flop probability. Each extra \EUR1m of premium goes with \EUR0.26m less value created and a 0.26-point higher flop probability, and each extra year of age goes with \EUR1.04m less value created and a 0.75-point lower flop probability. Playing time stands out the most, since every extra 1,000 minutes in the previous 12 months goes with \EUR0.97m more value created and a 3.2-point lower flop probability. League and position matter for flops too. Signings into LaLiga, Ligue 1 and the Bundesliga have a 6--8 point lower flop probability than Premier League signings, and defenders and midfielders are 5--7 points lower than attackers. However, position, league and source make no clear difference to value created (p $>$ 0.1).
 
-\paragraph{How well they fit.} %CARLO-REVIEW
-The value-created model explains 13.5\% of the variation; its typical error (RMSE) is \EUR12.2m, large next to the median signing's value created of \EUR0.08m (Figure~\ref{fig:pva}). The flop model explains 5.7\%. Its predicted probabilities run from $-$44\% to 43\%; 112 (3.0\%) fall below 0 and none above 1, a known weakness of linear probability models. With the course's 0.5 cutoff it never predicts a flop, so its 78.8\% accuracy equals always guessing ``not a flop'' (Table~\ref{tab:class}). Lowering the cutoff to the share of flops (21.2\%) catches 574 of 789 flops but wrongly flags 1,442 non-flops (55.4\% correct). Both fits are judged on the same rows used to fit the models, so they overstate how well the models would do on new signings.
+\paragraph{How well they fit.} 
+The value-created model explains 13.5\% of the variation, and its typical error (RMSE) is \EUR12.2m, which is large next to the median signing's value created of \EUR0.08m (Figure~\ref{fig:pva}). The flop model explains even less, only 5.7\%. Its predicted probabilities run from $-$44\% to 43\%, with 112 of them (3.0\%) falling below 0 and none above 1, which is a known weakness of linear probability models. With the course's 0.5 cutoff it never actually predicts a flop, so its 78.8\% accuracy is the same as just always guessing ``not a flop'' (Table~\ref{tab:class}). If the cutoff is lowered to the share of flops (21.2\%), the model catches 574 of the 789 flops, but it also wrongly flags 1,442 non-flops, so only 55.4\% of its predictions are correct. One more thing to keep in mind is that both fits are judged on the same rows used to fit the models, so they overstate how well the models would do on new signings.
 
 \begin{table}[H]
 \centering
@@ -241,8 +226,8 @@ The value-created model explains 13.5\% of the variation; its typical error (RMS
 \caption{Flop model: predicted probability for actual flops and non-flops. The two groups overlap almost completely.}
 \end{figure}
 
-\paragraph{Predictions for cases the director cares about.} %CARLO-REVIEW
-Two real signings made after the data ends, chosen because a sporting director faces exactly this kind of decision: Otávio, a 20-year-old centre-back bought by Eintracht Frankfurt (one of the strongest value creators in Figure~5) for \EUR4.5m, \EUR3.0m above his market value; and Djylian N'Guessan, an 18-year-old centre-forward bought by Liverpool for \EUR5m, \EUR1m above his market value, with no tracked minutes in the previous year (Table~\ref{tab:real}). The models expect both to gain value, but give N'Guessan a 41\% flop probability, double the average, in line with the 44\% flop rate of 32 similar past Premier League signings. Similar past signings created far less value than the models predict (median +\EUR0.25m to +\EUR1.1m), so the predicted gains look optimistic. These are new players the models never saw, their two-year outcomes will only be known in 2028, and the models cannot see a club's own development record. Inputs: fees from public reports; Otávio's market value, age and prior minutes from the data (signing date taken as 1 July 2026); N'Guessan's market value and age from public reports.
+\paragraph{Predictions for cases the director cares about.} 
+To test the models on the kind of decision a sporting director actually faces, I picked two real signings made after the data ends (Table~\ref{tab:real}). The first is Otávio, a 20-year-old centre-back bought by Eintracht Frankfurt (one of the strongest value creators in Figure~5) for \EUR4.5m, which is \EUR3.0m above his market value. The second is Djylian N'Guessan, an 18-year-old centre-forward bought by Liverpool for \EUR5m, \EUR1m above his market value, with no tracked minutes in the previous year. The models expect both players to gain value, but they give N'Guessan a 41\% flop probability, which is double the average and in line with the 44\% flop rate of 32 similar past Premier League signings. That said, similar past signings created a lot less value than the models predict (median +\EUR0.25m to +\EUR1.1m), so the predicted gains look optimistic. It is also worth keeping in mind that these are new players the models never saw, their two-year outcomes will only be known in 2028, and the models cannot see a club's own track record of developing players. For the inputs, the fees come from public reports, Otávio's market value, age and prior minutes come from the data (with the signing date taken as 1 July 2026), and N'Guessan's market value and age come from public reports.
 
 \begin{table}[H]
 \centering
@@ -276,7 +261,6 @@ Table~\ref{tab:ex} shows the same models for simple example signings bought at m
 
 %=====================================================================
 \section{Next steps and prescriptive proposal}\label{sec:next}
-%CARLO-REVIEW
 \begin{itemize}
   \item \textbf{Shortlist tool.} For each target, combine the predicted value created and flop probability with the asking fee; rank targets by expected value created per euro and choose the best set that fits the transfer budget and fills the squad's position needs (a simple optimization).
   \item \textbf{Better contribution measures.} Add defensive and passing statistics if a licensed source becomes available.
