@@ -58,3 +58,10 @@ Processed file: `data/processed/transfers_analysis.csv` (one row = one paid tran
 | avg_squad_market_value_m | Average squad market value over the seasons in which the club made those signings |
 | value_created_pct_of_squad_mv | 100 x total value created / average squad market value |
 | ranked | TRUE if signings >= 10 (minimum to be ranked) |
+
+## Figure data (output/tables/fig_data_*.csv, scripts/06_figures.R)
+
+| Variable | Definition |
+|---|---|
+| premium_quintile | Fee-premium quintile (1 = lowest premium) among has_outcome rows with a known premium; dplyr::ntile |
+| fee_size | "Fee under €5m" or "Fee €5m or more" (fig04 only); the €5m split was chosen to separate cheap and expensive signings, approved by Carlo 2026-12-19 |

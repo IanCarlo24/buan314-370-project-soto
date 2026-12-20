@@ -27,7 +27,8 @@ src_caption <- "Source: transfermarkt-datasets (Transfermarkt), paid transfers i
 # PDF device with an encoding that includes the euro sign (no extra software needed)
 pdf_euro <- function(filename, ...) grDevices::pdf(filename, ..., encoding = "ISOLatin9.enc")
 save_fig <- function(p, name, data, w = 7.5, h = 4.5) {
-  p <- p + labs(caption = str_wrap(p$labels$caption, 105))
+  p <- p + labs(caption = str_wrap(p$labels$caption, 105),
+                title = if (str_detect(p$labels$title, "\n")) p$labels$title else str_wrap(p$labels$title, 80))
   ggsave(file.path("output/figures", paste0(name, ".png")), p, width = w, height = h, dpi = 300, bg = "white")
   ggsave(file.path("output/figures", paste0(name, ".pdf")), p, width = w, height = h, device = pdf_euro)
   write_csv(data, file.path("output/tables", paste0("fig_data_", name, ".csv")))
@@ -44,7 +45,7 @@ p1 <- ggplot(d1, aes(season, total_fees_m, fill = league)) +
   scale_fill_manual(values = league_cols, name = NULL) +
   scale_y_continuous(labels = scales::label_number(prefix = "€", suffix = "m", big.mark = ","),
                      expand = expansion(mult = c(0, 0.05))) +
-  labs(title = "Total transfer fees paid per season, by league", x = NULL, y = "Total fees",
+  labs(title = "Top-5 league spending grew more than fivefold since 2013/14, and the Premier League pays 43% of it", x = NULL, y = "Total fees",
        caption = paste0(src_caption, " ", n_note(sum(d1$n)), " transfers. 2026/27 = window open at data end.")) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 save_fig(p1, "fig01_spend_by_season_league", d1)
@@ -64,7 +65,8 @@ p2 <- ggplot(d2, aes(reorder(source_label, value_per_eur_fee), value_per_eur_fee
                 hjust = ifelse(value_per_eur_fee >= 0, -0.1, 1.1)), size = 3.4) +
   coord_flip(clip = "off") +
   scale_y_continuous(expand = expansion(mult = 0.35)) +
-  labs(title = "Value created per €1 of fee, by where the player came from",
+  labs(title = "Buy small, grow big: signings from outside the big leagues created the most value per euro",
+       subtitle = "Value created = market value two years later minus fee (value on paper; most players were not sold)",
        x = NULL, y = "Value created per € of fee (sum of value created / sum of fees)",
        caption = paste0(src_caption, " Signings 2013/14-2023/24 with a 2-year outcome.")) +
   theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line())
@@ -89,19 +91,37 @@ rate_bar <- function(d, x, title, xlab) {
                            "%, ", n_note(nrow(o)), ")"),
          caption = paste0(src_caption, " True flop = lost resale value AND bottom third of contributions for position."))
 }
-p3 <- rate_bar(d3, age_band, "True flop rate by age at signing", "Age at signing")
+p3 <- rate_bar(d3, age_band, "Signings aged 21 and under flop most often; clubs buy more 22-27 year-olds, who flop less", "Age at signing")
 save_fig(p3, "fig03_flop_rate_by_age", d3)
 
-# ---- Fig 4: true flop rate by fee-premium quintile ----
-d4 <- o |> filter(!is.na(fee_premium_m)) |> mutate(premium_quintile = ntile(fee_premium_m, 5)) |>
-  group_by(premium_quintile) |>
-  summarise(n = n(), premium_min_m = min(fee_premium_m), premium_max_m = max(fee_premium_m),
-            true_flops = sum(true_flop), true_flop_rate = mean(true_flop),
-            mean_value_created_m = mean(value_created_m), .groups = "drop") |>
+# ---- Fig 4: true flop rate by fee-premium quintile, split by fee size ----
+# Quintiles are cut on all signings with a premium; then each quintile is split
+# into fees under EUR 5m and EUR 5m or more (premium groups differ in fee size).
+q4 <- o |> filter(!is.na(fee_premium_m)) |> mutate(premium_quintile = ntile(fee_premium_m, 5))
+q_lab <- q4 |> group_by(premium_quintile) |>
+  summarise(premium_min_m = min(fee_premium_m), premium_max_m = max(fee_premium_m), .groups = "drop") |>
   mutate(label = paste0("Q", premium_quintile, "\n€", round(premium_min_m, 1), "m to €", round(premium_max_m, 1), "m"))
-p4 <- rate_bar(d4, label, "True flop rate by fee premium (fee minus market value at signing)",
-               "Fee-premium quintile (Q1 = paid least above market value)")
-save_fig(p4, "fig04_flop_rate_by_premium_quintile", d4)
+d4 <- q4 |> mutate(fee_size = factor(if_else(fee_m < 5, "Fee under €5m", "Fee €5m or more"),
+                                    levels = c("Fee under €5m", "Fee €5m or more"))) |>
+  group_by(premium_quintile, fee_size) |>
+  summarise(n = n(), true_flops = sum(true_flop), true_flop_rate = mean(true_flop),
+            mean_value_created_m = mean(value_created_m), .groups = "drop") |>
+  left_join(q_lab, by = "premium_quintile")
+r4 <- function(q, f) round(100 * d4$true_flop_rate[d4$premium_quintile == q & d4$fee_size == f])
+p4 <- ggplot(d4, aes(label, true_flop_rate, fill = fee_size)) +
+  geom_col(position = position_dodge(width = 0.8, preserve = "single"), width = 0.75, colour = "white", linewidth = 0.4) +
+  geom_text(aes(label = paste0(round(100 * true_flop_rate), "%\n", n_note(n))),
+            position = position_dodge(width = 0.8, preserve = "single"), vjust = -0.3, size = 2.8, lineheight = 0.9) +
+  scale_fill_manual(values = c("Fee under €5m" = "#f47230", "Fee €5m or more" = blue), name = NULL) +
+  scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0, 0.25))) +
+  labs(title = "At a higher fee, clubs can afford to overpay: the premium adds far less flop risk",
+       subtitle = paste0("Under €5m the flop rate rises from ", r4(1, "Fee under €5m"), "% to ", r4(4, "Fee under €5m"),
+                         "% as the premium grows; at €5m or more it moves from ", r4(1, "Fee €5m or more"), "% to ",
+                         r4(5, "Fee €5m or more"), "%"),
+       x = "Fee-premium quintile (fee minus market value at signing; Q1 = paid least above market value)",
+       y = "True flop rate",
+       caption = paste0(src_caption, " No signing in Q5 cost under €5m. True flop = lost resale value AND bottom third of contributions for position."))
+save_fig(p4, "fig04_flop_rate_by_premium_and_fee", d4, w = 8.5)
 
 # ---- Fig 5: club ranking, value created vs average squad market value ----
 d5 <- ranking |> filter(ranked, !is.na(avg_squad_market_value_m)) |>
@@ -116,7 +136,7 @@ p5 <- ggplot(d5, aes(avg_squad_market_value_m, total_value_created_m)) +
   scale_y_continuous(labels = scales::label_number(prefix = "€", suffix = "m", big.mark = ","),
                      expand = expansion(mult = 0.12)) +
   scale_size_area(max_size = 6, name = "Signings") +
-  labs(title = "Total value created by club vs its average squad market value",
+  labs(title = "Smaller clubs bought smarter: Frankfurt, Lille and Brighton created about twice\ntheir squad market value, as much as Liverpool or Dortmund",
        x = "Average squad market value in seasons it signed players",
        y = "Total value created by signings",
        caption = paste0(src_caption, " Clubs with 10+ signings with an outcome (", nrow(d5), " clubs). Labels: top and bottom 5.")) +
@@ -134,7 +154,14 @@ p6 <- ggplot(d6, aes(var1, var2, fill = r)) +
   geom_tile(colour = "white", linewidth = 0.8) +
   geom_text(aes(label = sprintf("%.2f", r)), size = 3) +
   scale_fill_gradient2(low = blue, mid = grey_mid, high = red, midpoint = 0, limits = c(-1, 1), name = "r") +
-  labs(title = "Correlations between signing information and outcomes", x = NULL, y = NULL,
+  labs(title = "Nothing known at signing reliably predicts a flop",
+       subtitle = {
+         top_r <- function(v) cm |> filter(var1 == v, !var2 %in% c("value_created_m", "true_flop")) |> slice_max(abs(r), n = 1)
+         f <- top_r("true_flop"); v <- top_r("value_created_m")
+         paste0("Strongest link with true flop: r = ", sprintf("%.2f", f$r), " (", var_lab[f$var2], "); with value created: r = ",
+                sprintf("%.2f", v$r), " (", var_lab[v$var2], ")")
+       },
+       x = NULL, y = NULL,
        caption = paste0(src_caption, " Pearson r, ", n_note(nrow(o)), " signings with an outcome (pairwise complete).")) +
   theme(axis.text.x = element_text(angle = 40, hjust = 1), panel.grid = element_blank(), legend.position = "right")
 save_fig(p6, "fig06_correlation_heatmap", d6, w = 7.5, h = 6)
@@ -150,7 +177,7 @@ p7 <- ggplot(d7, aes(reorder(position, median), median)) +
   geom_text(aes(y = p75, label = n_note(n)), hjust = -0.2, size = 3.2) +
   coord_flip(clip = "off") +
   scale_y_continuous(labels = scales::label_number(prefix = "€", suffix = "m"), expand = expansion(mult = c(0.1, 0.25))) +
-  labs(title = "Value created by position: median and middle 50% of signings",
+  labs(title = "The typical attacker signing loses value; the typical defender gains it",
        x = NULL, y = "Value created (market value 2 years later minus fee)",
        caption = paste0(src_caption, " Dot = median; bar = 25th to 75th percentile.")) +
   theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line())
