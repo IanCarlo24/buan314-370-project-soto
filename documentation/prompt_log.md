@@ -271,3 +271,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Prompt:** Carlo's answers to the check questions: "-€1.04m per year of age … means that for every year older a player is, there is -€1.04m of expected value generated"; Q1 "Because of his age"; Q2 blank; Q3 "No, because it is as accurate as just assuming no flop for every purchase you will make."
 **What it did:** Gave feedback without writing his answers for him. The age reading needs "holding everything else the same" and "goes with" (association, not cause). Q1 repeated the question, so prompted him toward the career path of market value. Q2 got a hint (about 79% of signings are not flops). Q3 was right for the flop model and should add the value model's €12m typical error. Flagged that he was about 2 hours behind plan and gave revised time boxes for the day.
 **Files:** documentation/prompt_log.md
+
+### 2026-12-20 12:39 PM PT · Review of Carlo's report PDF
+**Prompt:** (Carlo sent his current report PDF from Overleaf)
+**What it did:** Read all 15 pages and checked Carlo's rewritten paragraphs against the tables; all numbers match. Found and fixed two leftovers of mine: the Figure 5 title still said Frankfurt, Lille and Brighton created "about twice" their squad market value (Brighton is 158%), now "1.6 to 2.1 times ... about as much in euros as Liverpool or Dortmund" (same correction Carlo accepted in the executive summary; also changed in the slides and the HTML page); and the coefficient table showed the minutes slope as -0.0000 (0.0000), now shown per 1,000 minutes. Flagged one sentence of Carlo's (big clubs buy players near the top of their value) as not checked against the data.
+**Files:** scripts/06_figures.R, scripts/08_report_assets.R, output/figures/fig05*, report/static/*, presentation/*, docs/index.html, documentation/prompt_log.md
+**Note:** CAUGHT, ASSIST-ERR

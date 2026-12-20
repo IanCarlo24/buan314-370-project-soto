@@ -35,12 +35,14 @@ term_lab <- c("(Intercept)" = "Intercept", fee_m = "Fee (EUR m)", fee_premium_m 
               buying_leagueIT1 = "Serie A (vs Premier League)", buying_leagueL1 = "Bundesliga (vs Premier League)",
               sourcesecond_tier_youth = "Youth/reserves/2nd tier (vs tracked league)",
               sourceuntracked = "Untracked league (vs tracked league)",
-              prior12_minutes = "Prior-12-month minutes", prior12_goals = "Prior-12-month goals",
+              prior12_minutes = "Prior-12-month minutes (per 1,000)", prior12_goals = "Prior-12-month goals",
               prior12_assists = "Prior-12-month assists")
 mv <- read_csv("output/tables/model_value_created.csv", show_col_types = FALSE)
 mf <- read_csv("output/tables/model_true_flop.csv", show_col_types = FALSE)
 coef_tab <- mv |> select(term, b1 = estimate, se1 = std_error, p1 = p_value) |>
   left_join(mf |> select(term, b2 = estimate, se2 = std_error, p2 = p_value), by = "term") |>
+  # minutes shown per 1,000 so the slopes are readable (display only; p-values unchanged)
+  mutate(across(c(b1, se1, b2, se2), \(x) ifelse(term == "prior12_minutes", x * 1000, x))) |>
   transmute(Predictor = term_lab[term],
             `Value created: estimate (SE)` = paste0(fmt(b1), " (", fmt(se1), ")"), `p (value)` = fmt_p(p1),
             `True flop: estimate (SE)` = paste0(fmt(b2, 4), " (", fmt(se2, 4), ")"), `p (flop)` = fmt_p(p2))
