@@ -112,6 +112,7 @@ p_a <- ggplot(mv_df, aes(predicted, actual)) +
        caption = paste0("OLS on ", scales::comma(nobs(m_value)), " signings. Red line = perfect prediction. R² = ",
                         round(summary(m_value)$r.squared, 3), ", RMSE = €", round(fit_stats$rmse[1], 1), "m."))
 save_model_fig(p_a, "fig08_model_value_pred_vs_actual")
+write_csv(mv_df |> mutate(across(everything(), \(x) round(x, 2))), "output/tables/fig_data_fig08_09_model_value.csv")
 p_b <- ggplot(mv_df, aes(predicted, error)) +
   geom_hline(yintercept = 0, colour = "#999999") +
   geom_point(alpha = 0.25, colour = "#257de0", size = 1.2) +
@@ -133,6 +134,7 @@ p_c <- ggplot(lp_df, aes(predicted, fill = actual)) +
                         sum(fitted_flop < 0), " predictions fall below 0.")) +
   theme(legend.position = "top")
 save_model_fig(p_c, "fig10_model_flop_predicted_prob")
+write_csv(lp_df |> mutate(predicted = round(predicted, 3)), "output/tables/fig_data_fig10_model_flop.csv")
 
 print(fit_stats, width = Inf)
 print(classification, width = Inf)

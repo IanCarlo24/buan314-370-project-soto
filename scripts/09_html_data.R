@@ -21,7 +21,11 @@ data <- list(
     select(club = buying_club, league, signings, fees_m = total_fees_m, value_m = total_value_created_m,
            squad_mv_m = avg_squad_market_value_m, pct = value_created_pct_of_squad_mv, flop_rate = true_flop_rate),
   corr    = rd("fig_data_fig06_correlation_heatmap.csv") |> mutate(across(c(var1, var2), as.character)),
-  position = rd("fig_data_fig07_value_created_by_position.csv")
+  position = rd("fig_data_fig07_value_created_by_position.csv"),
+  model_value = rd("fig_data_fig08_09_model_value.csv") |> select(p = predicted, a = actual),
+  model_flop  = rd("fig_data_fig10_model_flop.csv") |> transmute(p = predicted, y = as.integer(actual == "True flop")),
+  model_fit   = rd("model_fit_stats.csv") |> select(model, n_used, r_squared, rmse, fitted_below_0_n, fitted_outside_0_1_share),
+  model_class = rd("model_classification.csv")
 )
 # overall true-flop rate over all has_outcome rows (including the 2 without age)
 tr <- read_csv("data/processed/transfers_analysis.csv", show_col_types = FALSE) |> filter(has_outcome)
