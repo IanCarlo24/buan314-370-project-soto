@@ -265,3 +265,4 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Files:** report/static/main.tex, documentation/prompt_log.md
 **Note:** CAUGHT (Brighton figure), ASSIST-ERR (my draft said "about twice")
 - Follow-up (9:23 AM PT): Carlo sent his final executive summary. He accepted the Brighton correction and the "goes with" wording, reworded the last sentence himself and kept "honestly". Put into main.tex word for word. **Note:** KEY (Carlo wrote the executive summary)
+- Follow-up (9:31 AM PT): Carlo asked whether his professor can see the % notes. Answer: not in the PDF, but yes in the public source, and they back up the AI-use disclosure. Updated the header comment in main.tex, slides.tex and index.html to describe how the interpretation was written (the coordinator gave Carlo the same wording).
