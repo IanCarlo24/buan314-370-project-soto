@@ -74,3 +74,4 @@ Processed file: `data/processed/transfers_analysis.csv` (one row = one paid tran
 | model_classification.csv | Predicted vs actual true flop at two cutoffs: 0.5 (course rule) and the share of flops. Prediction = 1 if fitted probability >= cutoff |
 | model_example_predictions.csv | Predictions for example signings bought at market value (premium 0) from a tracked league, with median prior-12-month stats of tracked-league signings |
 | model_equations.txt | Fitted equations with all coefficients |
+| model_real_cases.csv | Predictions for two real signings made after the data ends (Otávio to Frankfurt, N'Guessan to Liverpool), with the inputs' sources and the flop rate and median value created of similar past signings (cmp_*) |

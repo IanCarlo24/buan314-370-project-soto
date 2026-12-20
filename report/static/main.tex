@@ -30,6 +30,7 @@
 \thispagestyle{empty}
 \begin{center}
 \small Prepared for a club's sporting director.\\
+Interactive report: \url{https://iancarlo24.github.io/buan314-370-project-soto/}\\
 Code and data pipeline: \url{https://github.com/IanCarlo24/buan314-370-project-soto}
 \end{center}
 \vfill
@@ -246,7 +247,16 @@ The value-created model explains 13.5\% of the variation; its typical error (RMS
 \end{figure}
 
 \paragraph{Predictions for cases the director cares about.} %CARLO-REVIEW
-Table~\ref{tab:ex} applies both models to example signings bought at market value from a tracked league, with typical prior-12-month numbers. A 20-year-old \EUR10m attacker is predicted to gain more value than a 26-year-old \EUR10m defender (+\EUR7.6m vs +\EUR1.1m) but carries a higher flop risk (31\% vs 20\%); the same young attacker bought into the Bundesliga has a 23\% flop risk. Given the RMSE of \EUR12.2m, these are rough guides, not forecasts.
+Two real signings made after the data ends, chosen because a sporting director faces exactly this kind of decision: Otávio, a 20-year-old centre-back bought by Eintracht Frankfurt (one of the strongest value creators in Figure~5) for \EUR4.5m, \EUR3.0m above his market value; and Djylian N'Guessan, an 18-year-old centre-forward bought by Liverpool for \EUR5m, \EUR1m above his market value, with no tracked minutes in the previous year (Table~\ref{tab:real}). The models expect both to gain value, but give N'Guessan a 41\% flop probability, double the average, in line with the 44\% flop rate of 32 similar past Premier League signings. Similar past signings created far less value than the models predict (median +\EUR0.25m to +\EUR1.1m), so the predicted gains look optimistic. These are new players the models never saw, their two-year outcomes will only be known in 2028, and the models cannot see a club's own development record. Inputs: fees from public reports; Otávio's market value, age and prior minutes from the data (signing date taken as 1 July 2026); N'Guessan's market value and age from public reports.
+
+\begin{table}[H]
+\centering
+\caption{Model predictions for two real recent signings, with similar past signings for comparison}
+\label{tab:real}
+\resizebox{\textwidth}{!}{\input{tables/model_real_cases.tex}}
+\end{table}
+
+Table~\ref{tab:ex} shows the same models for simple example signings bought at market value with typical prior-12-month numbers: a 20-year-old \EUR10m attacker is predicted to gain more value than a 26-year-old \EUR10m defender (+\EUR7.6m vs +\EUR1.1m) but to carry a higher flop risk (31\% vs 20\%).
 
 \begin{table}[H]
 \centering

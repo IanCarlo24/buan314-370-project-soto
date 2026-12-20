@@ -72,6 +72,15 @@ ex_tab <- ex |> transmute(`Example signing (bought at market value)` = esc(str_r
   `Predicted flop probability` = paste0(fmt(100 * pred_flop_probability, 0), "\\%"))
 tex_table(ex_tab, "lrr", "model_examples.tex")
 
+rc <- read_csv("output/tables/model_real_cases.csv", show_col_types = FALSE)
+rc_tab <- rc |> transmute(Signing = esc(case), `Fee` = paste0("EUR ", fmt(fee_m, 1), "m"),
+  `Premium` = paste0("EUR ", fmt(fee_premium_m, 1), "m"), Age = fmt(age_at_transfer, 1),
+  `Predicted value created` = paste0("EUR ", fmt(pred_value_created_m + 1e-9, 1), "m"),  # + tiny so 6.25 rounds to 6.3 like the text
+  `Predicted flop probability` = paste0(fmt(100 * pred_flop_probability, 0), "\\%"),
+  `Similar past signings: flop rate (n)` = paste0(fmt(100 * cmp_flop_rate, 0), "\\% (", cmp_n, ")"),
+  `Similar past: median value created` = paste0("EUR ", fmt(cmp_median_value_created_m, 2), "m"))
+tex_table(rc_tab, "lrrrrrrr", "model_real_cases.tex")
+
 # ---- Wrangling summary table -----------------------------------------------------
 counts <- read_csv("output/tables/build_counts.csv", show_col_types = FALSE) |>
   transmute(Step = esc(str_trim(step)), Rows = fmt(rows, 0))

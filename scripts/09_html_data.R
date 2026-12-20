@@ -25,7 +25,9 @@ data <- list(
   model_value = rd("fig_data_fig08_09_model_value.csv") |> select(p = predicted, a = actual),
   model_flop  = rd("fig_data_fig10_model_flop.csv") |> transmute(p = predicted, y = as.integer(actual == "True flop")),
   model_fit   = rd("model_fit_stats.csv") |> select(model, n_used, r_squared, rmse, fitted_below_0_n, fitted_outside_0_1_share),
-  model_class = rd("model_classification.csv")
+  model_class = rd("model_classification.csv"),
+  real_cases  = rd("model_real_cases.csv") |> select(case, fee_m, fee_premium_m, age_at_transfer, prior12_minutes,
+                  pred_value_created_m, pred_flop_probability, cmp_n, cmp_flop_rate, cmp_median_value_created_m, comparison_group)
 )
 # overall true-flop rate over all has_outcome rows (including the 2 without age)
 tr <- read_csv("data/processed/transfers_analysis.csv", show_col_types = FALSE) |> filter(has_outcome)

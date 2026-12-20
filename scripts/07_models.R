@@ -93,6 +93,36 @@ examples <- examples |>
          pred_flop_probability = round(predict(m_flop, examples), 3))
 write_csv(examples, "output/tables/model_example_predictions.csv")
 
+# ---- Two real recent signings, chosen by Carlo (outside the data: moves after July 2026) ----
+# Otávio (player_id 1094885): fee from Carlo; birth date, market value (last valuation 2026-05-28)
+#   and prior-12-month stats (to the end of the data) from the raw tables; signing date assumed 2026-07-01.
+# Djylian N'Guessan (player_id 1200419): fee, market value and age supplied by Carlo;
+#   0 tracked minutes in the prior 12 months (Ligue 2 is not tracked), selling club in the clubs table.
+real_cases <- tibble(
+  case = c("Otávio, CB, Estrela Amadora to Eintracht Frankfurt", "Djylian N'Guessan, CF, Saint-Étienne to Liverpool"),
+  fee_m = c(4.5, 5), mv_at_transfer_m = c(1.5, 4), age_at_transfer = c(20.6, 18),
+  position = c("Defender", "Attack"), buying_league = c("L1", "GB1"),
+  source = c("top_flight_tracked", "second_tier_youth"),
+  prior12_minutes = c(1356, 0), prior12_goals = c(0, 0), prior12_assists = c(1, 0),
+  inputs_from = c("fee: Carlo; other inputs: raw data (signing date assumed 1 Jul 2026)",
+                  "fee, market value, age: Carlo; prior minutes and source: raw data")) |>
+  mutate(fee_premium_m = fee_m - mv_at_transfer_m,
+         position = factor(position, levels = levels(o$position)),
+         buying_league = factor(buying_league, levels = levels(o$buying_league)),
+         source = factor(source, levels = levels(o$source)))
+real_cases <- real_cases |>
+  mutate(pred_value_created_m = round(predict(m_value, real_cases), 2),
+         pred_flop_probability = round(predict(m_flop, real_cases), 3))
+# historical comparison groups for each case
+cmp <- function(f) { g <- filter(o, !!f); tibble(cmp_n = nrow(g), cmp_flop_rate = round(mean(g$true_flop), 3),
+                                                cmp_median_value_created_m = median(g$value_created_m)) }
+real_cases <- bind_cols(real_cases, bind_rows(
+  cmp(quo(buying_league == "L1" & fee_m < 5 & age_at_transfer < 21)),
+  cmp(quo(buying_league == "GB1" & fee_m >= 2.5 & fee_m <= 7.5 & age_at_transfer < 20))),
+  comparison_group = c("Bundesliga signings under EUR 5m, aged under 21",
+                       "Premier League signings EUR 2.5-7.5m, aged under 20"))
+write_csv(real_cases, "output/tables/model_real_cases.csv")
+
 # ---- Model figures ---------------------------------------------------------------
 theme_set(theme_minimal(base_size = 11) + theme(plot.title = element_text(face = "bold", size = 13),
           plot.title.position = "plot", panel.grid.minor = element_blank(),
@@ -139,4 +169,5 @@ write_csv(lp_df |> mutate(predicted = round(predicted, 3)), "output/tables/fig_d
 print(fit_stats, width = Inf)
 print(classification, width = Inf)
 print(examples |> select(case, pred_value_created_m, pred_flop_probability))
+print(real_cases |> select(case, pred_value_created_m, pred_flop_probability, cmp_n, cmp_flop_rate, cmp_median_value_created_m), width = Inf)
 print(coef_table(m_value)); print(coef_table(m_flop))

@@ -239,3 +239,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Prompt:** "couldnt find a previous value for pimnpong, how about Djylian N'Guessan bought by liverpool from saint ettiene for 5m with a previous value of 4m at 18yo"
 **What it did:** His Liverpool move is after the data ends, so it used Carlo's fee (€5m), market value (€4m) and age (18). The data's last valuation is €2m (Dec 2025). He has 0 tracked minutes in the prior 12 months (Ligue 2 is not tracked), so he falls in the youth/2nd-tier source group. Predictions as a Premier League attacker: +€8.8m value created, 41% flop probability. Real-world check: Premier League signings of €2.5-7.5m aged under 20 flopped 44% of the time (n = 32), median value created +€0.25m. Flagged that the value prediction looks optimistic and that this is an out-of-sample use of a weak model. Nothing added to the report yet.
 **Files:** documentation/prompt_log.md
+
+### 2026-12-19 6:18 PM PT · Add both real cases; GitHub Pages
+**Prompt:** "Add both, Yes pages"
+**What it did:** On Carlo's yes, turned on GitHub Pages (main branch, /docs folder) and checked that the live page loads (HTTP 200): https://iancarlo24.github.io/buan314-370-project-soto/. Added the two real signings (Otávio to Frankfurt, N'Guessan to Liverpool) to 07_models.R as model_real_cases.csv, with the source of every input and comparison groups of similar past signings. Added them to the report (new table and CARLO-REVIEW paragraph), the slides (new slide) and the HTML page. Added the live link to the README, the report's title page and the page itself.
+**Files:** scripts/07_models.R, 08_report_assets.R, 09_html_data.R, report/static/*, presentation/*, docs/index.html, README.md, documentation/codebook.md, prompt_log.md, output/tables/model_real_cases.csv
+**Note:** KEY

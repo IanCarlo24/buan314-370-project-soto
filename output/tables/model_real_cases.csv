@@ -1,0 +1,3 @@
+case,fee_m,mv_at_transfer_m,age_at_transfer,position,buying_league,source,prior12_minutes,prior12_goals,prior12_assists,inputs_from,fee_premium_m,pred_value_created_m,pred_flop_probability,cmp_n,cmp_flop_rate,cmp_median_value_created_m,comparison_group
+"Otávio, CB, Estrela Amadora to Eintracht Frankfurt",4.5,1.5,20.6,Defender,L1,top_flight_tracked,1356,0,1,fee: Carlo; other inputs: raw data (signing date assumed 1 Jul 2026),3,6.25,0.215,94,0.277,1.1,"Bundesliga signings under EUR 5m, aged under 21"
+"Djylian N'Guessan, CF, Saint-Étienne to Liverpool",5,4,18,Attack,GB1,second_tier_youth,0,0,0,"fee, market value, age: Carlo; prior minutes and source: raw data",1,8.75,0.406,32,0.438,0.25,"Premier League signings EUR 2.5-7.5m, aged under 20"
