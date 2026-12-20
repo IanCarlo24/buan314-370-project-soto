@@ -131,6 +131,9 @@ pdf_euro <- function(filename, ...) grDevices::pdf(filename, ..., encoding = "IS
 save_model_fig <- function(p, name, w = 7.5, h = 4.5) {
   ggsave(file.path("output/figures", paste0(name, ".png")), p, width = w, height = h, dpi = 300, bg = "white")
   ggsave(file.path("output/figures", paste0(name, ".pdf")), p, width = w, height = h, device = pdf_euro)
+  dir.create("output/figures/slides", showWarnings = FALSE)
+  ggsave(file.path("output/figures/slides", paste0(name, ".pdf")), p + labs(title = NULL),
+         width = w, height = h * 0.92, device = pdf_euro)
 }
 mv_df <- tibble(actual = model.frame(m_value)$value_created_m, predicted = fitted(m_value), error = residuals(m_value))
 p_a <- ggplot(mv_df, aes(predicted, actual)) +

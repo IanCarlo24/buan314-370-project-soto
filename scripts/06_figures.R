@@ -31,6 +31,10 @@ save_fig <- function(p, name, data, w = 7.5, h = 4.5) {
                 title = if (str_detect(p$labels$title, "\n")) p$labels$title else str_wrap(p$labels$title, 80))
   ggsave(file.path("output/figures", paste0(name, ".png")), p, width = w, height = h, dpi = 300, bg = "white")
   ggsave(file.path("output/figures", paste0(name, ".pdf")), p, width = w, height = h, device = pdf_euro)
+  # slide version: same chart without the title (the slide's own heading carries it)
+  dir.create("output/figures/slides", showWarnings = FALSE)
+  ggsave(file.path("output/figures/slides", paste0(name, ".pdf")), p + labs(title = NULL),
+         width = w, height = h * 0.92, device = pdf_euro)
   write_csv(data, file.path("output/tables", paste0("fig_data_", name, ".csv")))
 }
 dir.create("output/figures", showWarnings = FALSE, recursive = TRUE)

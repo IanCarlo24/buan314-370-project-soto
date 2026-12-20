@@ -124,7 +124,8 @@ message("Report assets written to ", out_dir, " and zipped to ", zip_path)
 
 # ---- Slides (presentation/slides.tex, written by hand) ---------------------------
 dir.create("presentation/figures", recursive = TRUE, showWarnings = FALSE)
-file.copy(figs, "presentation/figures", overwrite = TRUE)
+# slides use the title-free versions (the slide heading carries the finding title)
+file.copy(list.files("output/figures/slides", pattern = "\\.pdf$", full.names = TRUE), "presentation/figures", overwrite = TRUE)
 slides_zip <- "presentation/overleaf_slides_upload.zip"
 if (file.exists(slides_zip)) file.remove(slides_zip)
 old <- setwd("presentation")

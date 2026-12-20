@@ -277,3 +277,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What it did:** Read all 15 pages and checked Carlo's rewritten paragraphs against the tables; all numbers match. Found and fixed two leftovers of mine: the Figure 5 title still said Frankfurt, Lille and Brighton created "about twice" their squad market value (Brighton is 158%), now "1.6 to 2.1 times ... about as much in euros as Liverpool or Dortmund" (same correction Carlo accepted in the executive summary; also changed in the slides and the HTML page); and the coefficient table showed the minutes slope as -0.0000 (0.0000), now shown per 1,000 minutes. Flagged one sentence of Carlo's (big clubs buy players near the top of their value) as not checked against the data.
 **Files:** scripts/06_figures.R, scripts/08_report_assets.R, output/figures/fig05*, report/static/*, presentation/*, docs/index.html, documentation/prompt_log.md
 **Note:** CAUGHT, ASSIST-ERR
+
+### 2026-12-20 12:57 PM PT · Duplicate titles on slides
+**Prompt:** (screenshot of slide 8: the finding title appears twice, as the slide heading and again inside the chart)
+**What it did:** 06_figures.R and 07_models.R now also save a title-free copy of every figure (output/figures/slides/), and 08_report_assets.R puts those copies in the slide deck; the report keeps the titled figures. Rebuilt the slides zip for a fresh Overleaf upload (it already contains the \EUR fix and the corrected Figure 5 title).
+**Files:** scripts/06_figures.R, 07_models.R, 08_report_assets.R, output/figures/slides/*, presentation/*, documentation/prompt_log.md
+**Note:** CAUGHT (Carlo spotted it)
