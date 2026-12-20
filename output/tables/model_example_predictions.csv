@@ -1,0 +1,5 @@
+case,fee_m,age_at_transfer,position,buying_league,source,fee_premium_m,prior12_minutes,prior12_goals,prior12_assists,pred_value_created_m,pred_flop_probability
+"20-year-old attacker, EUR 10m, Premier League",10,20,Attack,GB1,top_flight_tracked,0,2103,2,2,7.63,0.312
+"26-year-old defender, EUR 10m, Premier League",10,26,Defender,GB1,top_flight_tracked,0,2103,2,2,1.06,0.197
+"20-year-old attacker, EUR 10m, Bundesliga",10,20,Attack,L1,top_flight_tracked,0,2103,2,2,7.6,0.229
+"29-year-old attacker, EUR 40m, Premier League",40,29,Attack,GB1,top_flight_tracked,0,2103,2,2,-7.16,0.152

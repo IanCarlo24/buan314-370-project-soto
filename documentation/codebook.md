@@ -65,3 +65,12 @@ Processed file: `data/processed/transfers_analysis.csv` (one row = one paid tran
 |---|---|
 | premium_quintile | Fee-premium quintile (1 = lowest premium) among has_outcome rows with a known premium; dplyr::ntile |
 | fee_size | "Fee under €5m" or "Fee €5m or more" (fig04 only); the €5m split was chosen to separate cheap and expensive signings, approved by Carlo 2026-12-19 |
+
+## Model outputs (scripts/07_models.R)
+
+| Output | Definition |
+|---|---|
+| model_fit_stats.csv: rmse | Root mean squared error = typical prediction error, in the target's units (EUR m; probability for the LPM) |
+| model_classification.csv | Predicted vs actual true flop at two cutoffs: 0.5 (course rule) and the share of flops. Prediction = 1 if fitted probability >= cutoff |
+| model_example_predictions.csv | Predictions for example signings bought at market value (premium 0) from a tracked league, with median prior-12-month stats of tracked-league signings |
+| model_equations.txt | Fitted equations with all coefficients |

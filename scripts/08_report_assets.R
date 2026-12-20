@@ -50,12 +50,27 @@ fit <- read_csv("output/tables/model_fit_stats.csv", show_col_types = FALSE)
 fit_tab <- fit |> transmute(
   Model = c("Value created (OLS, EUR m)", "True flop (linear probability model)"),
   `Rows used` = fmt(n_used, 0), `Left out (blank predictor)` = fmt(rows_left_out_blank_predictor, 0),
-  `R$^2$` = fmt(r_squared), `Adj. R$^2$` = fmt(adj_r_squared), `Residual SE` = fmt(residual_se, 2),
+  `R$^2$` = fmt(r_squared), `Adj. R$^2$` = fmt(adj_r_squared), RMSE = fmt(rmse, 2),
   `Outcome mean` = fmt(outcome_mean),
   `Fitted outside [0,1]` = ifelse(is.na(fitted_outside_0_1_share), "--",
                                   paste0(fitted_below_0_n + fitted_above_1_n, " (",
                                          fmt(100 * fitted_outside_0_1_share, 1), "\\%)")))
 tex_table(fit_tab, "lrrrrrrr", "model_fit.tex")
+
+# ---- Classification table (LPM) --------------------------------------------------
+cl <- read_csv("output/tables/model_classification.csv", show_col_types = FALSE)
+cl_tab <- cl |> transmute(`Cutoff (predict flop if probability $\\geq$)` = paste0(fmt(cutoff, 3), if_else(str_starts(cutoff_rule, "0.5"), " (course rule)", " (share of flops)")),
+  `Flop, predicted flop` = fmt(actual_yes_pred_yes, 0), `Flop, predicted not` = fmt(actual_yes_pred_no, 0),
+  `Not flop, predicted flop` = fmt(actual_no_pred_yes, 0), `Not flop, predicted not` = fmt(actual_no_pred_no, 0),
+  `Share correct` = paste0(fmt(100 * share_correct, 1), "\\%"),
+  `Always guessing not a flop` = paste0(fmt(100 * baseline_always_no, 1), "\\%"))
+tex_table(cl_tab, "lrrrrrr", "model_classification.tex")
+
+ex <- read_csv("output/tables/model_example_predictions.csv", show_col_types = FALSE)
+ex_tab <- ex |> transmute(`Example signing (bought at market value)` = esc(str_replace(case, "EUR ", "EUR ")),
+  `Predicted value created (EUR m)` = fmt(pred_value_created_m, 1),
+  `Predicted flop probability` = paste0(fmt(100 * pred_flop_probability, 0), "\\%"))
+tex_table(ex_tab, "lrr", "model_examples.tex")
 
 # ---- Wrangling summary table -----------------------------------------------------
 counts <- read_csv("output/tables/build_counts.csv", show_col_types = FALSE) |>

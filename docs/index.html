@@ -58,6 +58,8 @@
   details { margin: 8px 0 4px; font-size: .85rem; }
   summary { cursor: pointer; color: var(--text-2); }
   table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: .82rem; }
+  th[data-k] { cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
+  th[data-k]:hover { color: var(--accent); }
   th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
   th:first-child, td:first-child { text-align: left; }
   .tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--text);
@@ -81,7 +83,7 @@
 <nav aria-label="Sections"><div class="wrap">
   <a href="#summary">Summary</a><a href="#spending">Spending</a><a href="#source">Player source</a>
   <a href="#age">Age</a><a href="#premium">Fee premium</a><a href="#clubs">Clubs</a>
-  <a href="#predict">Predictors</a><a href="#position">Position</a><a href="#about">Data &amp; methods</a>
+  <a href="#explorer">Explorer</a><a href="#predict">Predictors</a><a href="#position">Position</a><a href="#about">Data &amp; methods</a>
 </div></nav>
 
 <main class="wrap">
@@ -152,6 +154,19 @@
   </div>
   <!-- CARLO-REVIEW -->
   <p>Smaller clubs were more careful and calculated with their signings: 52 of 57 clubs with below-median squad market value created positive value, against 45 of 58 larger clubs.</p>
+</section>
+
+<section id="explorer">
+  <div class="card">
+    <h3>Club explorer</h3>
+    <p class="note">All 115 clubs with 10+ signings with a two-year outcome. Filter by league or name, and click a column heading to sort.</p>
+    <div class="controls">
+      <label>Club <input type="search" id="ex-search" placeholder="type a name"></label>
+      <label>League <select id="ex-league"><option value="">All</option></select></label>
+      <span id="ex-count" class="note" style="margin:0"></span>
+    </div>
+    <div id="ex-table" style="max-height:460px; overflow:auto"></div>
+  </div>
 </section>
 
 <section id="predict">
@@ -466,6 +481,35 @@ function rateBars(id, cats, series, getRow, labelFor, catLabel) {
     hover(hit, () => `<b>${r.position}</b>${fmtN(r.n)} signings<br>Median ${eur(r.median, 2)}<br>Middle 50%: ${eur(r.p25, 2)} to ${eur(r.p75, 2)}<br>Mean ${eur(r.mean, 2)}`);
   });
   table("t-position", rows, [["Position", r => r.position], ["n", r => fmtN(r.n)], ["25th pct", r => eur(r.p25, 2)], ["Median", r => eur(r.median, 2)], ["75th pct", r => eur(r.p75, 2)], ["Mean", r => eur(r.mean, 2)]]);
+})();
+
+// ---------- club explorer: filter and sort ----------
+(function explorer() {
+  const C = D.clubs, q = document.getElementById("ex-search"), lg = document.getElementById("ex-league");
+  LEAGUES.forEach(l => lg.insertAdjacentHTML("beforeend", `<option>${l}</option>`));
+  const cols = [["club", "Club", r => r.club], ["league", "League", r => r.league], ["signings", "Signings", r => fmtN(r.signings)],
+    ["fees_m", "Fees", r => eur(r.fees_m)], ["value_m", "Value created", r => eur(r.value_m)],
+    ["per_eur", "Per \u20ac1 of fee", r => (r.value_m / r.fees_m).toFixed(2)],
+    ["squad_mv_m", "Avg squad market value", r => r.squad_mv_m == null ? "\u2013" : eur(r.squad_mv_m)],
+    ["pct", "Value / squad MV", r => r.pct == null ? "\u2013" : r.pct.toFixed(0) + "%"], ["flop_rate", "True flop rate", r => pct(r.flop_rate)]];
+  let key = "value_m", dir = -1;
+  const val = (r, k) => k === "per_eur" ? r.value_m / r.fees_m : r[k];
+  function draw() {
+    const t = q.value.trim().toLowerCase();
+    const rows = C.filter(r => (!lg.value || r.league === lg.value) && (!t || r.club.toLowerCase().includes(t)))
+      .sort((a, b) => { const x = val(a, key), y = val(b, key);
+        if (x == null) return 1; if (y == null) return -1;
+        return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir; });
+    document.getElementById("ex-count").textContent = `${rows.length} clubs`;
+    const head = "<tr>" + cols.map(c => `<th data-k="${c[0]}" aria-sort="${c[0] === key ? (dir > 0 ? "ascending" : "descending") : "none"}">${c[1]}${c[0] === key ? (dir > 0 ? " \u25b2" : " \u25bc") : ""}</th>`).join("") + "</tr>";
+    const body = rows.map(r => "<tr>" + cols.map(c => `<td>${c[2](r)}</td>`).join("") + "</tr>").join("");
+    const box = document.getElementById("ex-table");
+    box.innerHTML = `<table>${head}${body}</table>`;
+    box.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
+      const k = th.dataset.k; if (k === key) dir = -dir; else { key = k; dir = (k === "club" || k === "league") ? 1 : -1; } draw(); });
+  }
+  q.addEventListener("input", draw); lg.addEventListener("change", draw);
+  draw();
 })();
 </script>
 </body>

@@ -1,3 +1,3 @@
-model,rows_with_outcome,n_used,rows_left_out_blank_predictor,r_squared,adj_r_squared,residual_se,outcome_mean,fitted_below_0_n,fitted_above_1_n,fitted_outside_0_1_share
-value_created_m (OLS),3771,3716,55,0.1354,0.1319,12.18,1.906,NA,NA,NA
-true_flop (LPM),3771,3716,55,0.05698,0.05316,0.398,0.2123,112,0,0.03014
+model,rows_with_outcome,n_used,rows_left_out_blank_predictor,r_squared,adj_r_squared,residual_se,rmse,fitted_min,fitted_max,outcome_mean,fitted_below_0_n,fitted_above_1_n,fitted_outside_0_1_share
+value_created_m (OLS),3771,3716,55,0.1354,0.1319,12.18,12.15,-66,17.8,1.906,NA,NA,NA
+true_flop (LPM),3771,3716,55,0.05698,0.05316,0.398,0.3971,-0.4347,0.4285,0.2123,112,0,0.03014
