@@ -290,3 +290,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Files:** scripts/04_squad_value.R, 06_figures.R, output/tables/club_ranking.csv, fig_data_fig05*, output/figures/fig05*, report/static/*, presentation/*, docs/index.html, documentation/codebook.md, eda_plan.md, prompt_log.md
 **Note:** ASSIST-ERR (club-name grouping bug), CAUGHT
 - Follow-up (1:13 PM PT): Carlo chose option (a) and sent his Overleaf main.tex. It is now the repo's main.tex (his wording throughout). Applied only the club-ranking number fixes (2.1→2.2, 115→113, 45 of 58 (78%)→45 of 56 (80%), Frankfurt +€343m, Lille +€335m, Dortmund +€370m), his chosen 5.5 sentence (a), and the agreed header comment. Rebuilt the Overleaf zip with the new Figure 5 and club table. **Note:** KEY (Carlo's report text now in the repo)
+
+### 2026-12-20 1:48 PM PT · EDA plan: Carlo's expected / found
+**Prompt:** (Carlo's 12 "E: … F: …" lines, after asking for the facts behind each sub-question)
+**What it did:** Gave Carlo the summary facts for each of the 12 sub-questions, then put his expected/found answers into eda_plan.md word for word. Checked each "found" against the tables (all match; "about 5 times" = 26% / 5%). The timing NOTE is still waiting for his wording.
+**Files:** documentation/eda_plan.md, documentation/prompt_log.md
+**Note:** KEY (Carlo's own expectations and findings)
