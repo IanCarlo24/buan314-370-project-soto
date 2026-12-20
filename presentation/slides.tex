@@ -1,0 +1,216 @@
+% Slide deck: Who Overpays in the Transfer Market?
+% Compile with pdfLaTeX in Overleaf. Figures come from scripts/06_figures.R and
+% scripts/07_models.R (copied here by scripts/08_report_assets.R).
+% Items marked %CARLO-REVIEW are drafts from Carlo's notes: Carlo rewrites or approves them.
+
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{eurosym}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\newcommand{\EUR}{\euro}
+
+% colors consistent with the report's figures
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{accent2}{HTML}{F47230}
+\definecolor{ink}{HTML}{191919}
+\definecolor{muted}{HTML}{666666}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{\scriptsize\insertframenumber\quad}\vspace{4pt}}
+\setbeamertemplate{itemize items}[circle]
+\newcommand{\src}[1]{\vfill{\scriptsize\textcolor{muted}{#1}}}
+
+\title{Who Overpays in the Transfer Market?}
+\subtitle{Value creation and true flops in Europe's top five leagues, 2013/14--2025/26}
+\author{Ian Carlo Soto}
+\institute{BUAN 314-370 Analytics Project}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{A sporting director's question: which signings create value, and which are true flops?}
+\begin{itemize}
+  \item \textbf{Decision-maker:} a club's sporting director, deciding whom to sign and how much to pay.
+  \item \textbf{Value created} = market value about 2 years later $-$ fee paid.
+  \item \textbf{True flop} = lost resale value \emph{and} bottom third of key contributions for the position.
+  \begin{itemize}
+    \item Attackers/midfielders: goals + assists. Defenders: clean sheets + goals + assists. Goalkeepers: clean sheets.
+  \end{itemize}
+  \item Overpaying for underperforming players can take giants down to mid-table clubs.
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Three questions: what happened, what could happen, what should be done}
+\begin{itemize}
+  \item \textbf{Descriptive:} how did fees compare with what players delivered in the next two seasons, by position, age, fee, origin and club?
+  \item \textbf{Predictive:} at the moment a deal is agreed, estimate (1) value created in \EUR\ and (2) whether the signing will be a true flop.
+  \item \textbf{Prescriptive (proposal):} which targets to sign, and up to what fee, to maximize value created within a transfer budget and the squad's position needs.
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{5,031 paid signings into top-five league clubs; 3,771 can be judged after two years}
+\begin{itemize}
+  \item \textbf{Source:} transfermarkt-datasets (Transfermarkt), CC0 license, data to July 2026.
+  \item 175,165 transfers $\rightarrow$ 17,554 with a fee $\rightarrow$ 5,031 into clubs that were in a top-five league \emph{that season} (\EUR57.3bn in fees).
+  \item 3,771 signings up to 2023/24 have a full two-year window; 806 (21.4\%) were true flops.
+  \item \textbf{Key cleaning decisions:}
+  \begin{itemize}
+    \item Dropped 980 signings made while the club was in the second division (e.g.\ Brentford signing Toney in 2020).
+    \item Kept 53 signings with no market value at signing, left blank, not set to 0.
+    \item Players with no tracked matches count as 0 minutes/goals; flagged by origin.
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Spending grew more than fivefold since 2013/14, and the Premier League pays 43\% of it}
+\centering
+\includegraphics[height=0.8\textheight]{figures/fig01_spend_by_season_league.pdf}
+\end{frame}
+
+\begin{frame}{Buy small, grow big: signings from outside the big leagues created the most value per euro}
+\centering
+\includegraphics[height=0.72\textheight]{figures/fig02_value_per_eur_by_source.pdf}
+\src{Value on paper (market value), not money from sales.}
+\end{frame}
+
+\begin{frame}{Signings aged 21 and under flop most often; clubs buy more 22--27 year-olds, who flop less}
+\centering
+\includegraphics[height=0.8\textheight]{figures/fig03_flop_rate_by_age.pdf}
+\end{frame}
+
+\begin{frame}{At a higher fee, clubs can afford to overpay: the premium adds far less flop risk}
+\centering
+\includegraphics[height=0.8\textheight]{figures/fig04_flop_rate_by_premium_and_fee.pdf}
+\end{frame}
+
+\begin{frame}{Smaller clubs bought smarter: Frankfurt, Lille and Brighton created about twice their squad market value}
+\centering
+\includegraphics[height=0.8\textheight]{figures/fig05_club_value_vs_squad_mv.pdf}
+\end{frame}
+
+\begin{frame}{Frankfurt created as much value as Liverpool from less than a third of the squad market value}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Club & Signings & Value created & Avg squad market value & Value / squad MV \\
+\midrule
+Lille & 43 & +\EUR329m & \EUR154m & 213\% \\
+Frankfurt & 52 & +\EUR349m & \EUR180m & 194\% \\
+Brighton & 43 & +\EUR337m & \EUR212m & 158\% \\
+Dortmund & 43 & +\EUR377m & \EUR422m & 89\% \\
+Liverpool & 42 & +\EUR326m & \EUR587m & 56\% \\
+Chelsea & 60 & $-$\EUR476m & \EUR572m & $-$83\% \\
+Manchester United & 39 & $-$\EUR630m & \EUR622m & $-$101\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\raggedright
+Among clubs with below-median squad market value, 52 of 57 (91\%) created positive value, vs 45 of 58 (78\%) of larger clubs.
+\src{Squad market value = sum of Transfermarkt values of the club's players on 1 September: an estimate of player worth, not a budget.}
+\end{frame}
+
+\begin{frame}{Nothing known at signing reliably predicts a flop}
+\centering
+\includegraphics[height=0.82\textheight]{figures/fig06_correlation_heatmap.pdf}
+\end{frame}
+
+\begin{frame}{The typical attacker signing loses value; the typical defender gains it}
+\centering
+\includegraphics[height=0.8\textheight]{figures/fig07_value_created_by_position.pdf}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Fee, premium and age each cut value created; young attackers carry the most flop risk}
+\small
+Linear regression on 3,716 signings, holding the other predictors fixed:
+\begin{itemize}
+  \item Each extra \EUR1m of \textbf{fee}: \EUR0.18m less value created.
+  \item Each extra \EUR1m of \textbf{premium}: \EUR0.26m less value created; +0.26 points flop probability.
+  \item Each extra \textbf{year of age}: \EUR1.04m less value created; $-$0.75 points flop probability.
+  \item \textbf{Defenders/midfielders}: 5--7 points lower flop probability than attackers. \textbf{LaLiga, Ligue 1, Bundesliga}: 6--8 points lower than the Premier League.
+\end{itemize}
+\vspace{4pt}
+\begin{tabular}{lrr}
+\toprule
+Example signing at market value, \EUR10m & Predicted value created & Flop probability \\
+\midrule
+20-year-old attacker, Premier League & +\EUR7.6m & 31\% \\
+26-year-old defender, Premier League & +\EUR1.1m & 20\% \\
+20-year-old attacker, Bundesliga & +\EUR7.6m & 23\% \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Both models explain little: the flop model never predicts a flop at the 0.5 cutoff}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\begin{itemize}
+  \item Value created: R$^2$ = 0.135; typical error (RMSE) \EUR12.2m.
+  \item True flop: R$^2$ = 0.057; 112 predictions (3.0\%) below 0, none above 1.
+  \item At 0.5, accuracy 78.8\% = always guessing ``not a flop''.
+  \item At a 21\% cutoff: catches 574 of 789 flops, but wrongly flags 1,442.
+  \item Judged on the same data used to fit: real performance on new signings would be worse.
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{figures/fig10_model_flop_predicted_prob.pdf}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Recommendation: buy 22--27 year-olds near market value, and pay premiums only on proven, expensive players}
+%CARLO-REVIEW: this slide is a draft from your findings; rewrite it in your own words
+\begin{itemize}
+  \item Treat under-22 signings as high-risk bets: 32\% flop.
+  \item On cheap deals, avoid paying far above market value: flop risk rises from 12\% to 37\%.
+  \item Look outside the big leagues for value per euro, and learn from clubs like Frankfurt, Lille and Brighton.
+  \item Do not rely on a model alone: no single fact at signing predicts a flop; scouting still matters.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Limits: market values are estimates, and contributions miss defending and passing}
+\begin{itemize}
+  \item Value created is value on paper (Transfermarkt estimates), not sale prices.
+  \item No passing, tackling or save statistics (FBref removed advanced stats in January 2026).
+  \item 8\% of signings came from untracked leagues with no prior match stats.
+  \item Signings after 2023/24 cannot be judged yet.
+  \item Straight-line models miss curved patterns (age is U-shaped).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Next steps: a budget-constrained shortlist, better stats, and the defensive-squad question}
+\begin{itemize}
+  \item \textbf{Prescriptive:} rank targets by expected value created per euro and pick the best set within the budget and position needs.
+  \item \textbf{Predictive:} add defensive and passing data; test models on signings they were not fitted to.
+  \item \textbf{Further research:} defenders are cheaper and gain value more often. Would a defensive squad built for the counterattack also win more?
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Working with an AI assistant: [your one-line verdict]}
+%CARLO-REVIEW: write these yourself, each with the prompt-log moment that shows it
+\begin{itemize}
+  \item \textbf{Strong partner:} [task] --- [prompt-log moment]
+  \item \textbf{Left more to be desired:} [task] --- [prompt-log moment]
+  \item \textbf{What I would do differently:} [one sentence]
+\end{itemize}
+\src{Every prompt is logged in documentation/prompt\_log.md.}
+\end{frame}
+
+\end{document}

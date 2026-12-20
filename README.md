@@ -10,7 +10,7 @@ A sporting director's view of transfer spending: which kinds of signings, and wh
 |---|---|
 | Static report (PDF) | _TBD: report/static/ (source: [main.tex](report/static/main.tex); upload overleaf_upload.zip to Overleaf to compile)_ |
 | Interactive report | _TBD: GitHub Pages link_ |
-| Slides (PDF) | _TBD: presentation/_ |
+| Slides (PDF) | _TBD: presentation/ (source: [slides.tex](presentation/slides.tex); upload overleaf_slides_upload.zip to Overleaf to compile)_ |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
 | Proposal | [documentation/proposal.md](documentation/proposal.md) |
 
@@ -29,7 +29,7 @@ Needs R (4.x) with the **tidyverse** and **ggrepel** packages. No other software
 | 05_explore.R | Summary tables and correlation matrix | output/tables/explore_*.csv |
 | 06_figures.R | Static figures (PNG + PDF) and the data behind each | output/figures/, output/tables/fig_data_*.csv |
 | 07_models.R | OLS regression (value created) and linear probability model (true flop) | output/tables/model_*.csv |
-| 08_report_assets.R | Copies figures and writes LaTeX tables into the report folder, then zips it for Overleaf | report/static/figures/, report/static/tables/, report/static/overleaf_upload.zip |
+| 08_report_assets.R | Copies figures and writes LaTeX tables into the report folder, then zips it for Overleaf; same for the slides | report/static/, presentation/figures/, presentation/overleaf_slides_upload.zip |
 | 09_html_data.R | Inserts the figure data (as JSON) into the hand-written interactive report | docs/index.html |
 
 Every row change is logged in [documentation/wrangling_log.md](documentation/wrangling_log.md); every variable is defined in [documentation/codebook.md](documentation/codebook.md).

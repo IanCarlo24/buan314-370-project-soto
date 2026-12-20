@@ -110,3 +110,13 @@ utils::zip("overleaf_upload.zip", c("main.tex", list.files("figures", full.names
                                     list.files("tables", full.names = TRUE)), flags = "-q")
 setwd(old)
 message("Report assets written to ", out_dir, " and zipped to ", zip_path)
+
+# ---- Slides (presentation/slides.tex, written by hand) ---------------------------
+dir.create("presentation/figures", recursive = TRUE, showWarnings = FALSE)
+file.copy(figs, "presentation/figures", overwrite = TRUE)
+slides_zip <- "presentation/overleaf_slides_upload.zip"
+if (file.exists(slides_zip)) file.remove(slides_zip)
+old <- setwd("presentation")
+utils::zip("overleaf_slides_upload.zip", c("slides.tex", list.files("figures", full.names = TRUE)), flags = "-q")
+setwd(old)
+message("Slide assets written to presentation/ and zipped to ", slides_zip)
