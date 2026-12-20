@@ -193,3 +193,9 @@ Assistant: Claude (Claude Code / Claude app, model Opus 5.5), used as a planning
 **What it did:** Redrew figure 4 as true flop rate by premium quintile, split into fees under €5m and €5m or more, with Carlo's framing as the title ("At a higher fee, clubs can afford to overpay..."): under €5m the flop rate rises from 12% to 37% across premium groups; at €5m or more, from 13% to 19%. Applied the agreed finding titles to figures 1, 2, 3, 5, 6 and 7. Corrected the overall true-flop rate to 21.4% (806 of 3,771); the 21.2% reported earlier was the mean over the 3,716 model rows.
 **Files:** scripts/06_figures.R, output/figures/*, output/tables/fig_data_*, documentation/codebook.md, prompt_log.md
 **Note:** KEY (figure 4 story is Carlo's framing); CAUGHT (Carlo rejected the obvious draft title for figure 4); ASSIST-ERR (overall flop rate first reported from the model rows)
+
+### 2026-12-19 5:30 PM PT · Figure 4 title kept; Overleaf
+**Prompt:** "I belive I do have an overleaf account already, is that the one you asked me to creat ealingside the github? if so yes. The current CHart 4 title is fine."
+**What it did:** Kept Carlo's figure 4 title ("At a higher fee, clubs can afford to overpay...") after the assistant had suggested an alternative ("Overpaying hurts most on cheap deals"). Confirmed that any existing Overleaf account works for the LaTeX report; it is separate from GitHub.
+**Files:** documentation/prompt_log.md
+**Note:** KEY (Carlo kept his own wording for figure 4)
