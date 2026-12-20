@@ -257,3 +257,4 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Files:** presentation/slides.tex, report/static/main.tex, both zips, documentation/prompt_log.md
 **Note:** ASSIST-ERR
 - Follow-up (6:42 PM PT): the \renewcommand fix I offered failed in Overleaf, because eurosym's \EUR takes an argument. Told Carlo to delete the line instead, matching the GitHub copy. ASSIST-ERR.
+- Follow-up (6:45 PM PT): the report's Overleaf log showed "Is \usepackage{amsmath} missing?" (the model equations use \text) and a long URL running into the margin. Added amsmath and xurl (lets long URLs break across lines) to main.tex. ASSIST-ERR.
