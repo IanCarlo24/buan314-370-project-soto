@@ -258,3 +258,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Note:** ASSIST-ERR
 - Follow-up (6:42 PM PT): the \renewcommand fix I offered failed in Overleaf, because eurosym's \EUR takes an argument. Told Carlo to delete the line instead, matching the GitHub copy. ASSIST-ERR.
 - Follow-up (6:45 PM PT): the report's Overleaf log showed "Is \usepackage{amsmath} missing?" (the model equations use \text) and a long URL running into the margin. Added amsmath and xurl (lets long URLs break across lines) to main.tex. ASSIST-ERR.
+
+### 2026-12-20 9:15 AM PT · Carlo's executive summary
+**Prompt:** (Carlo's rewritten executive summary, pasted in full in the thread)
+**What it did:** Checked every number against the tables (all correct). Flagged three things: Brighton is 158% of squad market value, not "about twice" (the error came from my own draft); "hurts" implies cause where the data only shows that the two go together; and the low R² shows only that this data cannot see what decides a flop. Gave Carlo a LaTeX-ready version of his text with those three suggested edits, for him to accept or undo, and put the same version in main.tex so the repo matches.
+**Files:** report/static/main.tex, documentation/prompt_log.md
+**Note:** CAUGHT (Brighton figure), ASSIST-ERR (my draft said "about twice")
