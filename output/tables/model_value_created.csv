@@ -1,0 +1,17 @@
+term,estimate,std_error,t_value,p_value
+(Intercept),28.2,1.756,16.06,3.6349999999999996e-56
+fee_m,-0.1813,0.01928,-9.402,9.107000000000001e-21
+fee_premium_m,-0.2554,0.03208,-7.963,2.209e-15
+age_at_transfer,-1.04,0.06903,-15.06,8.478e-50
+positionDefender,-0.3311,0.5858,-0.5653,0.5719
+positionGoalkeeper,-0.1612,0.9086,-0.1774,0.8592
+positionMidfield,0.1826,0.5569,0.3279,0.743
+buying_leagueES1,0.2524,0.6676,0.3781,0.7054
+buying_leagueFR1,-1.018,0.6503,-1.565,0.1177
+buying_leagueIT1,-0.8056,0.59,-1.365,0.1722
+buying_leagueL1,-0.03361,0.6525,-0.05151,0.9589
+sourcesecond_tier_youth,0.4302,0.6709,0.6412,0.5214
+sourceuntracked,-0.5142,0.9064,-0.5673,0.5705
+prior12_minutes,9.665e-4,2.775e-4,3.483,5.024e-4
+prior12_goals,-0.09728,0.05864,-1.659,0.0972
+prior12_assists,0.1024,0.09045,1.133,0.2575

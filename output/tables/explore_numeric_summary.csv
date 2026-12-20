@@ -1,0 +1,12 @@
+variable,n,missing,mean,sd,min,p25,median,p75,max,rows
+age_at_transfer,3769,2,23.77,3.32,16.4,21.32,23.45,25.74,36.57,has_outcome
+fee_m,3771,0,11.17,15.35,0.03,2.5,6,14,222,has_outcome
+fee_premium_m,3718,53,1.64,8.03,-90,-1,0.5,3.5,122,has_outcome
+key_contrib,3771,0,14.18,13.38,0,4,11,21,131,has_outcome
+mv_2y_m,3771,0,13.1,17.37,0.07,2.5,7,17,200,has_outcome
+mv_at_transfer_m,3718,53,9.64,12.99,0.03,2,5,12,150,has_outcome
+post2y_minutes,3771,0,3342.73,2030.3,0,1721,3275,4876,9210,has_outcome
+prior12_assists,3771,0,1.93,3.16,0,0,0,3,32,has_outcome
+prior12_goals,3771,0,2.84,5.16,0,0,0,3,50,has_outcome
+prior12_minutes,3771,0,1420.21,1289.65,0,0,1364,2578,4937,has_outcome
+value_created_m,3771,0,1.93,13.04,-79,-2.6,0.07,5,140,has_outcome

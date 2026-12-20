@@ -1,0 +1,82 @@
+var1,var2,r
+Value created,Value created,1
+Value created,True flop,-0.228
+Value created,Fee,-0.259
+Value created,Market value at signing,-0.176
+Value created,Fee premium,-0.218
+Value created,Age,-0.197
+Value created,Prior-12m minutes,-0.09
+Value created,Prior-12m goals,-0.112
+Value created,Prior-12m assists,-0.086
+True flop,Value created,-0.228
+True flop,True flop,1
+True flop,Fee,-0.129
+True flop,Market value at signing,-0.162
+True flop,Fee premium,0.014
+True flop,Age,-0.113
+True flop,Prior-12m minutes,-0.184
+True flop,Prior-12m goals,-0.128
+True flop,Prior-12m assists,-0.151
+Fee,Value created,-0.259
+Fee,True flop,-0.129
+Fee,Fee,1
+Fee,Market value at signing,0.854
+Fee,Fee premium,0.539
+Fee,Age,0.014
+Fee,Prior-12m minutes,0.398
+Fee,Prior-12m goals,0.424
+Fee,Prior-12m assists,0.435
+Market value at signing,Value created,-0.176
+Market value at signing,True flop,-0.162
+Market value at signing,Fee,0.854
+Market value at signing,Market value at signing,1
+Market value at signing,Fee premium,0.022
+Market value at signing,Age,0.129
+Market value at signing,Prior-12m minutes,0.476
+Market value at signing,Prior-12m goals,0.495
+Market value at signing,Prior-12m assists,0.476
+Fee premium,Value created,-0.218
+Fee premium,True flop,0.014
+Fee premium,Fee,0.539
+Fee premium,Market value at signing,0.022
+Fee premium,Fee premium,1
+Fee premium,Age,-0.201
+Fee premium,Prior-12m minutes,-0.011
+Fee premium,Prior-12m goals,0.009
+Fee premium,Prior-12m assists,0.061
+Age,Value created,-0.197
+Age,True flop,-0.113
+Age,Fee,0.014
+Age,Market value at signing,0.129
+Age,Fee premium,-0.201
+Age,Age,1
+Age,Prior-12m minutes,0.376
+Age,Prior-12m goals,0.194
+Age,Prior-12m assists,0.17
+Prior-12m minutes,Value created,-0.09
+Prior-12m minutes,True flop,-0.184
+Prior-12m minutes,Fee,0.398
+Prior-12m minutes,Market value at signing,0.476
+Prior-12m minutes,Fee premium,-0.011
+Prior-12m minutes,Age,0.376
+Prior-12m minutes,Prior-12m minutes,1
+Prior-12m minutes,Prior-12m goals,0.509
+Prior-12m minutes,Prior-12m assists,0.573
+Prior-12m goals,Value created,-0.112
+Prior-12m goals,True flop,-0.128
+Prior-12m goals,Fee,0.424
+Prior-12m goals,Market value at signing,0.495
+Prior-12m goals,Fee premium,0.009
+Prior-12m goals,Age,0.194
+Prior-12m goals,Prior-12m minutes,0.509
+Prior-12m goals,Prior-12m goals,1
+Prior-12m goals,Prior-12m assists,0.627
+Prior-12m assists,Value created,-0.086
+Prior-12m assists,True flop,-0.151
+Prior-12m assists,Fee,0.435
+Prior-12m assists,Market value at signing,0.476
+Prior-12m assists,Fee premium,0.061
+Prior-12m assists,Age,0.17
+Prior-12m assists,Prior-12m minutes,0.573
+Prior-12m assists,Prior-12m goals,0.627
+Prior-12m assists,Prior-12m assists,1

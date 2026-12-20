@@ -152,3 +152,21 @@ Assistant: Claude (Claude Code / Claude app, model Opus 5.5), used as a planning
 **Prompt:** "tomorrow"
 **What it did:** Paused for the day. Next session (Dec 13): scripts/01_download.R, then 02_clean.R with cleaning decisions (118 duplicates, 445 future-dated rows) brought to Carlo for approval first.
 **Files:** documentation/prompt_log.md
+
+### 2026-12-19 4:00 PM PT · Build pipeline (Parts 4-8)
+**Prompt:** "okay lets resume"
+**What it did:** Wrote and ran 00_master.R, 01_download.R (verifies raw files against the publisher's server, never overwrites data/raw, writes data_provenance.md) and 02_audit.R (data_audit.md), then drafted 03-07. Reproduced the screening counts exactly (6,011 in scope, 4,540 with an outcome). Found that the 118 duplicate player+date pairs are all outside scope. Found a new scope issue: 1,054 in-scope rows are signings by clubs that were in the second division that season, because the clubs table stores only each club's latest league. Brought decisions (b)-(e) to Carlo with a recommendation for each.
+**Files:** scripts/00_master.R, 01_download.R, 02_audit.R, 03_build_transfers.R, 04_squad_value.R, 05_explore.R, 06_figures.R, 07_models.R; documentation/data_provenance.md, data_audit.md, codebook.md, prompt_log.md
+**Note:** ASSIST-ERR (the screening scope used the club's latest league, not its league at the time of the transfer; caught by the assistant during the build)
+
+### 2026-12-19 4:08 PM PT · Scope of data additions
+**Prompt:** (decision card) Chose "Squad market value only"
+**What it did:** Kept squad market value as the only data addition. Advanced stats (passing, tackles, saves) and prior-season stats for signings from untracked leagues were cut and go into the limitations (FBref removed Opta advanced stats in January 2026; StatsBomb's free big-5 data covers only 2015/16).
+**Files:** documentation/prompt_log.md
+**Note:** KEY
+
+### 2026-12-19 4:19 PM PT · Cleaning decisions (Part 5)
+**Prompt:** "B, If theyre so few in amount why would we keep? are their future values or contributions very significant? C) can you explain why June 30th? lets make sure the cuttof date is after the final of important competitions in euroipe like champions league, europa league or Eurocopa D) Lets stick to transfers made by clubs that where in the top 5 leagues at the time of purchase. Most teams make most of their very importnat signings once they were in 1st division anyway. I am thinking though, miracle teams like Leicester would be cut out of this data set for the most part right? since most of their players where bought prior to moving up to epl or am I wrong? e) ok"
+**What it did:** Applied (d): kept only signings by clubs in a top-5 league that season (6,011 to 5,031 rows; 3,771 with an outcome) and (e) zero-fill. Reran 03-07. Checked Leicester: only 1 of their 14 signings from 2013/14 to 2016/17 is cut (Mahrez, January 2014, Championship; Vardy was signed in 2012, before the study period). Kanté, Okazaki and the rest of the title squad's paid signings stay. Answered (b) with evidence (missing-value rows are cheap, 0.5% of fees, but flop more often, 31% vs 18%) and explained the cutoff (c); both still pending.
+**Files:** scripts/03_build_transfers.R, documentation/wrangling_log.md, codebook.md, prompt_log.md, data/processed/*, output/*
+**Note:** KEY (scope decision d); PUSHBACK (recommended keeping the missing-value rows in b, with evidence)

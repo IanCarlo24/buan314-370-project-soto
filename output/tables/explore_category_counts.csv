@@ -1,0 +1,19 @@
+variable,share,level,n
+position,0.323,Attack,1624
+position,0.314,Defender,1580
+position,0.075,Goalkeeper,379
+position,0.288,Midfield,1448
+source,0.201,second_tier_youth,1010
+source,0.721,top_flight_tracked,3627
+source,0.078,untracked,394
+buying_league,0.151,ES1,762
+buying_league,0.172,FR1,866
+buying_league,0.242,GB1,1219
+buying_league,0.256,IT1,1286
+buying_league,0.178,L1,898
+age_band,0.213,21 and under,1074
+age_band,0.34,22-24,1710
+age_band,0.273,25-27,1372
+age_band,0.119,28-30,598
+age_band,0.055,31+,275
+age_band,0,NA,2

@@ -1,0 +1,8 @@
+step,rows
+1. all transfer rows,175165
+2. fee > 0,17554
+3. buying club in a top-5 league (clubs table),6403
+4. transfer date 2013-07-01 to 2026-07-06,6011
+5. buying club in a top-5 league that season (league match records),5031
+6. analysis table written (all scope rows kept; has_outcome flags outcome rows),5031
+   of which has_outcome = TRUE,3771

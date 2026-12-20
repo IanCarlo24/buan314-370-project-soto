@@ -1,0 +1,6 @@
+source,n,total_fees_m,total_value_created_m,value_per_eur_fee,source_label
+second_tier_youth,795,4926.752000000002,2654.7979999999984,0.5388535895454044,"Tracked club, no matches
+(youth / reserves / 2nd tier)"
+top_flight_tracked,2671,36254.89000000004,3523.4349999999977,0.09718509696209256,"Tracked league
+(played in prior 12 months)"
+untracked,305,932.6639999999998,1115.7860000000005,1.1963429488004254,Untracked league
