@@ -296,3 +296,4 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What it did:** Gave Carlo the summary facts for each of the 12 sub-questions, then put his expected/found answers into eda_plan.md word for word. Checked each "found" against the tables (all match; "about 5 times" = 26% / 5%). The timing NOTE is still waiting for his wording.
 **Files:** documentation/eda_plan.md, documentation/prompt_log.md
 **Note:** KEY (Carlo's own expectations and findings)
+- Follow-up (1:50 PM PT): Carlo reworded row 7 and wrote the NOTE. He used 78% because his report text still said 45 of 58; after the club-ID fix it is 45 of 56 = 80%, so I wrote 80% and told him why. **Note:** CAUGHT (stale number)
