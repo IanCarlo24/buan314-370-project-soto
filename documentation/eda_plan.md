@@ -4,7 +4,7 @@ Descriptive statement: *how did transfer fees compare with what players delivere
 
 Each sub-question traces to that statement. "Summary" numbers come from `output/tables/` (scripts 04-06), on the 3,771 signings with a two-year outcome unless stated. The **What I expected** and **What I found** columns are mine (Carlo) to fill in.
 
-> NOTE: The expectations (E) are what I believed before the analysis, written down after the first results came in.
+> NOTE: The expectations (E) are what I believed before the analysis, written down after the first results came in. The findings (F) are what the data actually showed.
 
 | # | Sub-question | Variables | Summary (with counts) | Chart form | What I expected | What I found |
 |---|---|---|---|---|---|---|
