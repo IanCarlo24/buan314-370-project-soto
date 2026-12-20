@@ -1,0 +1,9 @@
+table,rows,cols,key,duplicate_keys,date_col,date_min,date_max
+transfers,175165,10,player_id + transfer_date + from_club_id + to_club_id,0,transfer_date,1993-07-01,2030-06-30
+players,50149,26,player_id,0,date_of_birth,1968-07-31,2011-02-23
+player_valuations,656301,6,player_id + date,0,date,2000-01-20,2026-06-12
+appearances,1894350,13,appearance_id,0,date,2012-07-03,2026-06-28
+clubs,796,17,club_id,0,NA,NA,NA
+competitions,65,11,competition_id,0,NA,NA,NA
+club_games,177916,11,game_id + club_id,0,NA,NA,NA
+games,88958,23,game_id,0,date,2006-06-09,2026-07-06

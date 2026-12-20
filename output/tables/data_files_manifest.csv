@@ -1,0 +1,9 @@
+table,url,server_last_modified,size_mb,md5,matches_server,rows,cols,action
+transfers,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfers.csv.gz,"Sat, 05 Sep 2026 09:12:23 GMT",5.81,21cdd99be19205ed521890c45da44235,TRUE,175165,10,"already present, checksum matches server (skipped)"
+players,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz,"Sat, 05 Sep 2026 09:12:22 GMT",4.39,bf46ce79e2aec6db1decce7713bb618c,TRUE,50149,26,"already present, checksum matches server (skipped)"
+player_valuations,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/player_valuations.csv.gz,"Sat, 05 Sep 2026 09:12:22 GMT",7.2,087cb1d21a2469ff4a597b6ca86cced4,TRUE,656301,6,"already present, checksum matches server (skipped)"
+appearances,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/appearances.csv.gz,"Sat, 05 Sep 2026 09:11:59 GMT",45.25,2b39bcd2f5116aa020cdf69cbb8fe3d6,size only (multipart ETag),1894350,13,"already present, size matches server (skipped)"
+clubs,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/clubs.csv.gz,"Sat, 05 Sep 2026 09:12:01 GMT",0.05,f30713f2d0022ca4ecbb382cd695e389,TRUE,796,17,"already present, checksum matches server (skipped)"
+competitions,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/competitions.csv.gz,"Sat, 05 Sep 2026 09:12:02 GMT",0,cc53fe35e2c82d73f57f3f5d3d8cf605,TRUE,65,11,"already present, checksum matches server (skipped)"
+club_games,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/club_games.csv.gz,"Sat, 05 Sep 2026 09:12:01 GMT",2.14,03a381f50511ac86e7784dd952d9f52f,TRUE,177916,11,"already present, checksum matches server (skipped)"
+games,https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/games.csv.gz,"Sat, 05 Sep 2026 09:12:20 GMT",5,9d56854283f5d47601688ffbd3baaedd,TRUE,88958,23,"already present, checksum matches server (skipped)"
