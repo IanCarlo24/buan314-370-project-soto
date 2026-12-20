@@ -181,3 +181,9 @@ Assistant: Claude (Claude Code / Claude app, model Opus 5.5), used as a planning
 **Prompt:** "can you elaborate a little more in what. you want from me? provide examples as well"
 **What it did:** Explained finding titles vs descriptive titles and why the wording is Carlo's call. Sent all 7 figures, with the key numbers and counts behind each and a draft finding title for each, for Carlo to accept, rewrite or keep neutral.
 **Files:** documentation/prompt_log.md
+
+### 2026-12-19 5:06 PM PT · Figure findings (Part 7)
+**Prompt:** "I will type my own findings before reading the titles you provided, if we write the same things you can put your polished title, if theyre significantly different we can discuss them 1: ... 2: ... 3: ... 4: ... 5: ... 6: ... 7: ..." (Carlo's seven findings, one per figure; full text in the project chat)
+**What it did:** Checked each finding against the data. Agreed on 1, 2, 5 and 6 and proposed polished titles for them. Corrected two numbers in 3 (flop-rate gaps are 12 and 14 points; the older bands have 61% and 28% more signings) and flagged "clubs seem to know this" as interpretation. For 4, found that the fee-premium groups differ in fee size; at the same fee level, a bigger premium goes with more flops. Proposed redrawing figure 4 as two panels. For 7, showed that defenders are mainly cheaper rather than underpaid, and that the counterattack question can't be tested with this data (it belongs in further research).
+**Files:** documentation/prompt_log.md
+**Note:** PUSHBACK (finding 4 confounded by fee size; finding 7 beyond the data); KEY (figure 4 redesign proposed)
