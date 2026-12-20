@@ -266,3 +266,8 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Note:** CAUGHT (Brighton figure), ASSIST-ERR (my draft said "about twice")
 - Follow-up (9:23 AM PT): Carlo sent his final executive summary. He accepted the Brighton correction and the "goes with" wording, reworded the last sentence himself and kept "honestly". Put into main.tex word for word. **Note:** KEY (Carlo wrote the executive summary)
 - Follow-up (9:31 AM PT): Carlo asked whether his professor can see the % notes. Answer: not in the PDF, but yes in the public source, and they back up the AI-use disclosure. Updated the header comment in main.tex, slides.tex and index.html to describe how the interpretation was written (the coordinator gave Carlo the same wording).
+
+### 2026-12-20 12:30 PM PT · Carlo's answers on the models
+**Prompt:** Carlo's answers to the check questions: "-€1.04m per year of age … means that for every year older a player is, there is -€1.04m of expected value generated"; Q1 "Because of his age"; Q2 blank; Q3 "No, because it is as accurate as just assuming no flop for every purchase you will make."
+**What it did:** Gave feedback without writing his answers for him. The age reading needs "holding everything else the same" and "goes with" (association, not cause). Q1 repeated the question, so prompted him toward the career path of market value. Q2 got a hint (about 79% of signings are not flops). Q3 was right for the flop model and should add the value model's €12m typical error. Flagged that he was about 2 hours behind plan and gave revised time boxes for the day.
+**Files:** documentation/prompt_log.md
