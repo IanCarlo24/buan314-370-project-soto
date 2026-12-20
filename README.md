@@ -30,6 +30,7 @@ Needs R (4.x) with the **tidyverse** and **ggrepel** packages. No other software
 | 06_figures.R | Static figures (PNG + PDF) and the data behind each | output/figures/, output/tables/fig_data_*.csv |
 | 07_models.R | OLS regression (value created) and linear probability model (true flop) | output/tables/model_*.csv |
 | 08_report_assets.R | Copies figures and writes LaTeX tables into the report folder, then zips it for Overleaf | report/static/figures/, report/static/tables/, report/static/overleaf_upload.zip |
+| 09_html_data.R | Inserts the figure data (as JSON) into the hand-written interactive report | docs/index.html |
 
 Every row change is logged in [documentation/wrangling_log.md](documentation/wrangling_log.md); every variable is defined in [documentation/codebook.md](documentation/codebook.md).
 

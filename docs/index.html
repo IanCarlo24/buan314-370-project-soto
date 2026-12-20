@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Overpays in the Transfer Market?</title>
+<!-- Interactive report. One hand-written file: CSS and JavaScript are inline,
+     no external libraries. The chart data block is filled in by scripts/09_html_data.R
+     from output/tables/fig_data_*.csv. Paragraphs marked CARLO-REVIEW are
+     interpretation drafted from Carlo's notes for him to rewrite or approve. -->
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --page: #fafaf8; --text: #191919; --text-2: #5e5e5e; --grid: #e6e6e6;
+    --axis: #9a9a9a; --accent: #257de0;
+    --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac;
+    --div-neg: #257de0; --div-pos: #ec4647; --div-mid: #efefef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --page: #111111; --text: #efefef; --text-2: #a3a3a3; --grid: #2e2e2e;
+      --axis: #6b6b6b; --accent: #338ced;
+      --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b;
+      --div-neg: #338ced; --div-pos: #eb6263; --div-mid: #383838;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { background: var(--surface); border-bottom: 1px solid var(--grid); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 40px; padding-bottom: 28px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+  .sub { color: var(--text-2); margin: 0; }
+  nav { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--grid); }
+  nav .wrap { display: flex; gap: 18px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; font-size: .9rem; }
+  nav a { color: var(--text-2); text-decoration: none; white-space: nowrap; }
+  nav a:hover { color: var(--accent); }
+  section { padding: 34px 0 10px; }
+  h2 { font-size: 1.35rem; margin: 0 0 10px; }
+  .card { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 20px 20px 12px; margin: 18px 0; }
+  .card h3 { font-size: 1.05rem; margin: 0 0 4px; }
+  .card .note { color: var(--text-2); font-size: .85rem; margin: 0 0 10px; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart text { fill: var(--text); font-size: 12px; }
+  .chart .muted { fill: var(--text-2); }
+  .chart .grid line { stroke: var(--grid); }
+  .chart .axis line, .chart .zero { stroke: var(--axis); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; font-size: .88rem; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--grid);
+          border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+  .chip .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chip[aria-pressed="false"] { opacity: .45; }
+  .chip:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type=search], select { font: inherit; padding: 5px 10px; border: 1px solid var(--grid); border-radius: 6px;
+          background: var(--surface); color: var(--text); }
+  details { margin: 8px 0 4px; font-size: .85rem; }
+  summary { cursor: pointer; color: var(--text-2); }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: .82rem; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  .tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--text);
+         border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; font-size: .82rem; line-height: 1.4;
+         box-shadow: 0 4px 16px rgba(0,0,0,.15); max-width: 260px; display: none; }
+  .tip b { display: block; margin-bottom: 2px; }
+  ul.kpis { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  ul.kpis li { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 14px; }
+  ul.kpis .big { font-size: 1.6rem; font-weight: 700; display: block; }
+  ul.kpis .lab { color: var(--text-2); font-size: .85rem; }
+  footer { color: var(--text-2); font-size: .85rem; padding: 30px 0 50px; }
+  a { color: var(--accent); }
+  .hit { fill: transparent; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Who Overpays in the Transfer Market?</h1>
+  <p class="sub">Value creation and true flops in Europe's top five leagues, 2013/14&ndash;2025/26 &middot; Ian Carlo Soto &middot; BUAN 314-370</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#summary">Summary</a><a href="#spending">Spending</a><a href="#source">Player source</a>
+  <a href="#age">Age</a><a href="#premium">Fee premium</a><a href="#clubs">Clubs</a>
+  <a href="#predict">Predictors</a><a href="#position">Position</a><a href="#about">Data &amp; methods</a>
+</div></nav>
+
+<main class="wrap">
+<section id="summary">
+  <h2>Summary</h2>
+  <!-- CARLO-REVIEW -->
+  <p>For a club's sporting director: which kinds of signings, and which clubs, turn transfer fees into value, and which produce <strong>true flops</strong>? A true flop is a player who lost resale value (market value two years later below the fee) <em>and</em> was in the bottom third of key contributions for his position (goals, assists and clean sheets).</p>
+  <ul class="kpis" id="kpis"></ul>
+</section>
+
+<section id="spending">
+  <div class="card">
+    <h3>Top-5 league spending grew more than fivefold since 2013/14, and the Premier League pays 43% of it</h3>
+    <p class="note">Total fees per season, all 5,031 paid signings. Click a league to hide or show it. 2026/27 = window open at data end.</p>
+    <div class="controls" id="fees-toggles"></div>
+    <div class="chart" id="c-fees"></div>
+    <details><summary>Show data</summary><div id="t-fees"></div></details>
+  </div>
+  <!-- CARLO-REVIEW -->
+  <p>Spending grew from &euro;1.4bn in 2013/14 to &euro;7.7bn in 2025/26, with a dip in the Covid season 2020/21 (&euro;3.5bn).</p>
+</section>
+
+<section id="source">
+  <div class="card">
+    <h3>Buy small, grow big: signings from outside the big leagues created the most value per euro</h3>
+    <p class="note">Value created per &euro;1 of fee (sum of value created / sum of fees). Value created = market value two years later minus fee: value on paper, most players were not sold.</p>
+    <div class="chart" id="c-source"></div>
+    <details><summary>Show data</summary><div id="t-source"></div></details>
+  </div>
+  <!-- CARLO-REVIEW -->
+  <p>The largest value creation per euro comes from leagues outside the tracked competitions. Clubs are applying &ldquo;buy small, sell big&rdquo;, without necessarily selling.</p>
+</section>
+
+<section id="age">
+  <div class="card">
+    <h3>Signings aged 21 and under flop most often; clubs buy more 22-27 year-olds, who flop less</h3>
+    <p class="note">True flop rate by age at signing. Dashed line = all signings with an outcome (21.4%, n = 3,771).</p>
+    <div class="chart" id="c-age"></div>
+    <details><summary>Show data</summary><div id="t-age"></div></details>
+  </div>
+  <!-- CARLO-REVIEW -->
+  <p>Under-22s are the riskiest buys. The next two age groups flop 12 and 14 points less often, and clubs buy 61% and 28% more of them: a lower flop rate with room still to grow.</p>
+</section>
+
+<section id="premium">
+  <div class="card">
+    <h3>At a higher fee, clubs can afford to overpay: the premium adds far less flop risk</h3>
+    <p class="note">True flop rate by fee premium (fee minus market value at signing), in five equal groups, split by fee size. No signing in Q5 cost under &euro;5m. Dashed line = all signings with an outcome (21.4%).</p>
+    <div class="controls" id="prem-toggles"></div>
+    <div class="chart" id="c-premium"></div>
+    <details><summary>Show data</summary><div id="t-premium"></div></details>
+  </div>
+  <!-- CARLO-REVIEW -->
+  <p>What first looks like overpaying does not necessarily mean a flop. Under &euro;5m, the flop rate rises from 12% to 37% as the premium grows; at &euro;5m or more it only moves from 13% to 19%.</p>
+</section>
+
+<section id="clubs">
+  <div class="card">
+    <h3>Smaller clubs bought smarter: Frankfurt, Lille and Brighton created about twice their squad market value, as much as Liverpool or Dortmund</h3>
+    <p class="note">Each dot is a club with 10+ signings with an outcome. Squad market value = sum of Transfermarkt values of the club's players on 1 September (an estimate of player worth, not a budget). Dot size = signings.</p>
+    <div class="controls">
+      <label>Find a club <input type="search" id="club-search" list="club-list" placeholder="e.g. Real Betis"></label>
+      <datalist id="club-list"></datalist>
+      <label>League <select id="club-league"><option value="">All</option></select></label>
+    </div>
+    <div class="chart" id="c-clubs"></div>
+    <details><summary>Show data</summary><div id="t-clubs"></div></details>
+  </div>
+  <!-- CARLO-REVIEW -->
+  <p>Smaller clubs were more careful and calculated with their signings: 52 of 57 clubs with below-median squad market value created positive value, against 45 of 58 larger clubs.</p>
+</section>
+
+<section id="predict">
+  <div class="card">
+    <h3>Nothing known at signing reliably predicts a flop</h3>
+    <p class="note">Pearson correlations, 3,771 signings with an outcome. Hover a cell for details.</p>
+    <div class="chart" id="c-corr"></div>
+  </div>
+  <!-- CARLO-REVIEW -->
+  <p>The strongest link with a true flop is prior-12-month minutes (r = &minus;0.18). Two linear models using everything known at signing explain 13.5% of the variation in value created and 5.7% for true flops (3,716 rows each).</p>
+</section>
+
+<section id="position">
+  <div class="card">
+    <h3>The typical attacker signing loses value; the typical defender gains it</h3>
+    <p class="note">Dot = median value created; bar = middle 50% of signings (25th to 75th percentile).</p>
+    <div class="chart" id="c-position"></div>
+    <details><summary>Show data</summary><div id="t-position"></div></details>
+  </div>
+  <!-- CARLO-REVIEW -->
+  <p>Defenders are mainly cheaper (median fee &euro;5m vs &euro;8m for attackers) and then gain value. Whether a squad built on defensive value would also win more is a question for further research.</p>
+</section>
+
+<section id="about">
+  <h2>Data &amp; methods</h2>
+  <p><strong>Data:</strong> <a href="https://github.com/dcaribou/transfermarkt-datasets">transfermarkt-datasets</a> by David Cariboo (CC0-1.0), built from Transfermarkt; files last updated 5 September 2026, match data to July 2026. One row = one paid transfer into a club playing in the Premier League, LaLiga, Serie A, Bundesliga or Ligue 1 that season (5,031 signings, 2013/14&ndash;2025/26). Outcomes use the 3,771 signings up to 2023/24 that have a full two-year window.</p>
+  <p><strong>Definitions:</strong> value created = last market value 18&ndash;30 months after the transfer minus the fee. Key contributions: attackers and midfielders = goals + assists; defenders = clean sheets + goals + assists; goalkeepers = clean sheets (team conceded 0 with the player on for 60+ minutes), ranked within position.</p>
+  <p><strong>Limitations:</strong> market values are estimates, not prices; no passing, tackling or save statistics; 8% of signings came from untracked leagues with no prior statistics; linear models miss curved patterns.</p>
+  <p><strong>AI use:</strong> built with Claude (Anthropic) as coding assistant and planning partner. Claude wrote and ran the R code and drafted text under my direction; I made every scope, cleaning and interpretation decision. Every prompt is logged in the <a href="https://github.com/IanCarlo24/buan314-370-project-soto/blob/main/documentation/prompt_log.md">prompt log</a>.</p>
+  <p><strong>Code, data pipeline and static report:</strong> <a href="https://github.com/IanCarlo24/buan314-370-project-soto">github.com/IanCarlo24/buan314-370-project-soto</a></p>
+</section>
+</main>
+<footer><div class="wrap">Source: transfermarkt-datasets (Transfermarkt). Charts drawn in the browser from the project's output tables.</div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">/*DATA-START*/{"fees":[{"season":"2013/14","league":"LaLiga","n":19,"fees_m":193.08},{"season":"2013/14","league":"Ligue 1","n":24,"fees_m":294.35},{"season":"2013/14","league":"Premier League","n":43,"fees_m":439.855},{"season":"2013/14","league":"Serie A","n":48,"fees_m":239.83},{"season":"2013/14","league":"Bundesliga","n":22,"fees_m":191.77},{"season":"2014/15","league":"LaLiga","n":29,"fees_m":414.803},{"season":"2014/15","league":"Ligue 1","n":22,"fees_m":62.7},{"season":"2014/15","league":"Premier League","n":58,"fees_m":779.378},{"season":"2014/15","league":"Serie A","n":43,"fees_m":175.12},{"season":"2014/15","league":"Bundesliga","n":39,"fees_m":165.605},{"season":"2015/16","league":"LaLiga","n":40,"fees_m":323.5},{"season":"2015/16","league":"Ligue 1","n":35,"fees_m":234.8},{"season":"2015/16","league":"Premier League","n":78,"fees_m":1006.73},{"season":"2015/16","league":"Serie A","n":63,"fees_m":436.81},{"season":"2015/16","league":"Bundesliga","n":51,"fees_m":212.18},{"season":"2016/17","league":"LaLiga","n":50,"fees_m":338.26},{"season":"2016/17","league":"Ligue 1","n":39,"fees_m":190.7},{"season":"2016/17","league":"Premier League","n":75,"fees_m":1207.26},{"season":"2016/17","league":"Serie A","n":80,"fees_m":595.66},{"season":"2016/17","league":"Bundesliga","n":70,"fees_m":604.218},{"season":"2017/18","league":"LaLiga","n":56,"fees_m":710.7},{"season":"2017/18","league":"Ligue 1","n":61,"fees_m":584.275},{"season":"2017/18","league":"Premier League","n":86,"fees_m":1856.2},{"season":"2017/18","league":"Serie A","n":77,"fees_m":703.981},{"season":"2017/18","league":"Bundesliga","n":62,"fees_m":534.57},{"season":"2018/19","league":"LaLiga","n":80,"fees_m":843.4},{"season":"2018/19","league":"Ligue 1","n":64,"fees_m":638.72},{"season":"2018/19","league":"Premier League","n":81,"fees_m":1433.41},{"season":"2018/19","league":"Serie A","n":93,"fees_m":967.385},{"season":"2018/19","league":"Bundesliga","n":63,"fees_m":444.69},{"season":"2019/20","league":"LaLiga","n":79,"fees_m":1307.98},{"season":"2019/20","league":"Ligue 1","n":88,"fees_m":736.315},{"season":"2019/20","league":"Premier League","n":82,"fees_m":1671},{"season":"2019/20","league":"Serie A","n":109,"fees_m":1322.611},{"season":"2019/20","league":"Bundesliga","n":73,"fees_m":840.74},{"season":"2020/21","league":"LaLiga","n":46,"fees_m":408.76},{"season":"2020/21","league":"Ligue 1","n":60,"fees_m":410.48},{"season":"2020/21","league":"Premier League","n":77,"fees_m":1464.309},{"season":"2020/21","league":"Serie A","n":86,"fees_m":849.162},{"season":"2020/21","league":"Bundesliga","n":43,"fees_m":365.9},{"season":"2021/22","league":"LaLiga","n":49,"fees_m":368.25},{"season":"2021/22","league":"Ligue 1","n":63,"fees_m":463.73},{"season":"2021/22","league":"Premier League","n":86,"fees_m":1603.25},{"season":"2021/22","league":"Serie A","n":107,"fees_m":802.46},{"season":"2021/22","league":"Bundesliga","n":72,"fees_m":498.05},{"season":"2022/23","league":"LaLiga","n":72,"fees_m":581.72},{"season":"2022/23","league":"Ligue 1","n":97,"fees_m":697.99},{"season":"2022/23","league":"Premier League","n":141,"fees_m":3131.747},{"season":"2022/23","league":"Serie A","n":118,"fees_m":886.84},{"season":"2022/23","league":"Bundesliga","n":86,"fees_m":546.165},{"season":"2023/24","league":"LaLiga","n":82,"fees_m":569.54},{"season":"2023/24","league":"Ligue 1","n":114,"fees_m":1154.68},{"season":"2023/24","league":"Premier League","n":119,"fees_m":2909.39},{"season":"2023/24","league":"Serie A","n":150,"fees_m":1047.18},{"season":"2023/24","league":"Bundesliga","n":90,"fees_m":853.13},{"season":"2024/25","league":"LaLiga","n":71,"fees_m":605.915},{"season":"2024/25","league":"Ligue 1","n":92,"fees_m":941.63},{"season":"2024/25","league":"Premier League","n":134,"fees_m":2825.01},{"season":"2024/25","league":"Serie A","n":143,"fees_m":1245.955},{"season":"2024/25","league":"Bundesliga","n":91,"fees_m":795.275},{"season":"2025/26","league":"LaLiga","n":80,"fees_m":754.27},{"season":"2025/26","league":"Ligue 1","n":101,"fees_m":722.01},{"season":"2025/26","league":"Premier League","n":147,"fees_m":3996.22},{"season":"2025/26","league":"Serie A","n":145,"fees_m":1336.37},{"season":"2025/26","league":"Bundesliga","n":113,"fees_m":923.65},{"season":"2026/27","league":"LaLiga","n":9,"fees_m":106.9},{"season":"2026/27","league":"Ligue 1","n":6,"fees_m":52.5},{"season":"2026/27","league":"Premier League","n":12,"fees_m":285.7},{"season":"2026/27","league":"Serie A","n":24,"fees_m":278.25},{"season":"2026/27","league":"Bundesliga","n":23,"fees_m":151.95}],"source":[{"label":"Tracked club, no matches (youth / reserves / 2nd tier)","n":795,"fees_m":4926.752,"value_m":2654.798,"per_eur":0.5389},{"label":"Tracked league (played in prior 12 months)","n":2671,"fees_m":36254.89,"value_m":3523.435,"per_eur":0.0972},{"label":"Untracked league","n":305,"fees_m":932.664,"value_m":1115.786,"per_eur":1.1963}],"age":[{"band":"21 and under","n":810,"flops":258,"rate":0.3185},{"band":"22-24","n":1306,"flops":260,"rate":0.1991},{"band":"25-27","n":1036,"flops":185,"rate":0.1786},{"band":"28-30","n":438,"flops":67,"rate":0.153},{"band":"31+","n":179,"flops":36,"rate":0.2011}],"premium":[{"q":1,"label":"Q1 €-90m to €-1.8m","fee_size":"Fee under €5m","n":294,"flops":34,"rate":0.1156},{"q":1,"label":"Q1 €-90m to €-1.8m","fee_size":"Fee €5m or more","n":450,"flops":57,"rate":0.1267},{"q":2,"label":"Q2 €-1.8m to €0m","fee_size":"Fee under €5m","n":536,"flops":112,"rate":0.209},{"q":2,"label":"Q2 €-1.8m to €0m","fee_size":"Fee €5m or more","n":208,"flops":35,"rate":0.1683},{"q":3,"label":"Q3 €0m to €1.3m","fee_size":"Fee under €5m","n":527,"flops":174,"rate":0.3302},{"q":3,"label":"Q3 €0m to €1.3m","fee_size":"Fee €5m or more","n":217,"flops":39,"rate":0.1797},{"q":4,"label":"Q4 €1.3m to €5m","fee_size":"Fee under €5m","n":253,"flops":93,"rate":0.3676},{"q":4,"label":"Q4 €1.3m to €5m","fee_size":"Fee €5m or more","n":490,"flops":104,"rate":0.2122},{"q":5,"label":"Q5 €5m to €122m","fee_size":"Fee €5m or more","n":743,"flops":141,"rate":0.1898}],"clubs":[{"club":"SD Eibar","league":"LaLiga","signings":14,"fees_m":26.8,"value_m":62.2,"squad_mv_m":71.35,"pct":87.1759,"flop_rate":0.1429},{"club":"Angers SCO","league":"Ligue 1","signings":17,"fees_m":27.32,"value_m":58.33,"squad_mv_m":83.4286,"pct":69.9161,"flop_rate":0.1765},{"club":"Stuttgart","league":"Bundesliga","signings":36,"fees_m":131.21,"value_m":277.14,"squad_mv_m":119.4889,"pct":231.9379,"flop_rate":0.1667},{"club":"Lecce","league":"Serie A","signings":16,"fees_m":31.1,"value_m":55.3,"squad_mv_m":51.455,"pct":107.4725,"flop_rate":0.25},{"club":"Stade Brestois","league":"Ligue 1","signings":17,"fees_m":35.2,"value_m":60,"squad_mv_m":63.05,"pct":95.1626,"flop_rate":0.1765},{"club":"Frankfurt","league":"Bundesliga","signings":52,"fees_m":248.03,"value_m":348.97,"squad_mv_m":180.2735,"pct":193.5781,"flop_rate":0.1923},{"club":"G. Bordeaux","league":"Ligue 1","signings":19,"fees_m":61.57,"value_m":85.68,"squad_mv_m":97.5607,"pct":87.8222,"flop_rate":0.1053},{"club":"Troyes","league":"Ligue 1","signings":10,"fees_m":32.7,"value_m":42.7,"squad_mv_m":54.3625,"pct":78.5468,"flop_rate":0.3},{"club":"Werder Bremen","league":"Bundesliga","signings":27,"fees_m":90.43,"value_m":104.47,"squad_mv_m":81.7825,"pct":127.7413,"flop_rate":0.1481},{"club":"Montpellier","league":"Ligue 1","signings":22,"fees_m":63.25,"value_m":71.75,"squad_mv_m":81.9344,"pct":87.5701,"flop_rate":0.1364},{"club":"Dijon","league":"Ligue 1","signings":14,"fees_m":25.515,"value_m":28.835,"squad_mv_m":51.635,"pct":55.8439,"flop_rate":0.0714},{"club":"Freiburg","league":"Bundesliga","signings":33,"fees_m":111.08,"value_m":119.37,"squad_mv_m":111.3025,"pct":107.2483,"flop_rate":0.1818},{"club":"Sampdoria","league":"Serie A","signings":33,"fees_m":185.52,"value_m":196.88,"squad_mv_m":167.9456,"pct":117.2285,"flop_rate":0.2121},{"club":"Getafe","league":"LaLiga","signings":24,"fees_m":103.06,"value_m":106.54,"squad_mv_m":128.0607,"pct":83.1949,"flop_rate":0.25},{"club":"Lille","league":"Ligue 1","signings":43,"fees_m":325.87,"value_m":328.63,"squad_mv_m":154.1909,"pct":213.1319,"flop_rate":0.1395},{"club":"Levante","league":"LaLiga","signings":11,"fees_m":28.75,"value_m":28.65,"squad_mv_m":99.66,"pct":28.7477,"flop_rate":0.0909},{"club":"Alavés","league":"LaLiga","signings":15,"fees_m":31.07,"value_m":30.58,"squad_mv_m":65.45,"pct":46.7227,"flop_rate":0.1333},{"club":"Lens","league":"Ligue 1","signings":25,"fees_m":148.94,"value_m":143.06,"squad_mv_m":127.8,"pct":111.9405,"flop_rate":0.12},{"club":"FC Empoli","league":"Serie A","signings":20,"fees_m":43.25,"value_m":39.65,"squad_mv_m":72.5683,"pct":54.6382,"flop_rate":0.35},{"club":"Toulouse","league":"Ligue 1","signings":22,"fees_m":56.8,"value_m":50.55,"squad_mv_m":76.8,"pct":65.8203,"flop_rate":0.3182},{"club":"Brighton","league":"Premier League","signings":43,"fees_m":417.39,"value_m":336.51,"squad_mv_m":212.375,"pct":158.4509,"flop_rate":0.2093},{"club":"Bologna","league":"Serie A","signings":49,"fees_m":282.277,"value_m":220.748,"squad_mv_m":125.7245,"pct":175.5807,"flop_rate":0.1429},{"club":"Lazio","league":"Serie A","signings":38,"fees_m":279.195,"value_m":216.305,"squad_mv_m":230.1155,"pct":93.9985,"flop_rate":0.1579},{"club":"Atalanta","league":"Serie A","signings":44,"fees_m":451.46,"value_m":323.44,"squad_mv_m":217.5964,"pct":148.6422,"flop_rate":0.1818},{"club":"Augsburg","league":"Bundesliga","signings":34,"fees_m":108.81,"value_m":76.79,"squad_mv_m":100.7525,"pct":76.2165,"flop_rate":0.1765},{"club":"Mönchengladbach","league":"Bundesliga","signings":30,"fees_m":237.58,"value_m":157.92,"squad_mv_m":197.121,"pct":80.1132,"flop_rate":0.1333},{"club":"Hellas Verona","league":"Serie A","signings":43,"fees_m":130.973,"value_m":86.802,"squad_mv_m":94.8622,"pct":91.5032,"flop_rate":0.3721},{"club":"Real Sociedad","league":"LaLiga","signings":20,"fees_m":177.13,"value_m":115.17,"squad_mv_m":282.9575,"pct":40.7022,"flop_rate":0.2},{"club":"Union Berlin","league":"Bundesliga","signings":25,"fees_m":86.55,"value_m":53.6,"squad_mv_m":81.772,"pct":65.5481,"flop_rate":0.16},{"club":"Girona","league":"LaLiga","signings":13,"fees_m":62.5,"value_m":38.2,"squad_mv_m":70.2375,"pct":54.3869,"flop_rate":0.3846},{"club":"Mainz","league":"Bundesliga","signings":30,"fees_m":115.85,"value_m":70.45,"squad_mv_m":97.1886,"pct":72.4879,"flop_rate":0.2667},{"club":"CD Leganés","league":"LaLiga","signings":12,"fees_m":34.6,"value_m":20.9,"squad_mv_m":63.8375,"pct":32.7394,"flop_rate":0.4167},{"club":"Rayo Vallecano","league":"LaLiga","signings":19,"fees_m":51.95,"value_m":28.85,"squad_mv_m":59.25,"pct":48.692,"flop_rate":0.1053},{"club":"Genoa","league":"Serie A","signings":47,"fees_m":206.75,"value_m":109.275,"squad_mv_m":111.031,"pct":98.4185,"flop_rate":0.2553},{"club":"Udinese","league":"Serie A","signings":50,"fees_m":226.976,"value_m":118.924,"squad_mv_m":130.0382,"pct":91.4531,"flop_rate":0.26},{"club":"Dortmund","league":"Bundesliga","signings":43,"fees_m":728.29,"value_m":377.01,"squad_mv_m":421.7386,"pct":89.3942,"flop_rate":0.093},{"club":"Real Valladolid","league":"LaLiga","signings":13,"fees_m":26.55,"value_m":13.65,"squad_mv_m":74.15,"pct":18.4086,"flop_rate":0.1538},{"club":"Elche CF","league":"LaLiga","signings":10,"fees_m":22.36,"value_m":11.34,"squad_mv_m":52.8438,"pct":21.4595,"flop_rate":0.3},{"club":"Lyon","league":"Ligue 1","signings":43,"fees_m":371.68,"value_m":181.57,"squad_mv_m":245.275,"pct":74.0271,"flop_rate":0.186},{"club":"R. Strasbourg","league":"Ligue 1","signings":25,"fees_m":109.15,"value_m":53.15,"squad_mv_m":85.7143,"pct":62.0083,"flop_rate":0.12},{"club":"Real Betis","league":"LaLiga","signings":27,"fees_m":224.45,"value_m":100.2,"squad_mv_m":169.95,"pct":58.9585,"flop_rate":0.037},{"club":"Celta de Vigo","league":"LaLiga","signings":32,"fees_m":155.53,"value_m":69.07,"squad_mv_m":141.9,"pct":48.6751,"flop_rate":0.25},{"club":"Sevilla FC","league":"LaLiga","signings":54,"fees_m":553.4,"value_m":244.1,"squad_mv_m":230.1659,"pct":106.0539,"flop_rate":0.1296},{"club":"Cádiz CF","league":"LaLiga","signings":12,"fees_m":19.3,"value_m":8.4,"squad_mv_m":48.1667,"pct":17.4394,"flop_rate":0.4167},{"club":"Roma","league":"Serie A","signings":45,"fees_m":545.92,"value_m":234.68,"squad_mv_m":279.7959,"pct":83.8754,"flop_rate":0.2},{"club":"Leverkusen","league":"Bundesliga","signings":43,"fees_m":493.255,"value_m":196.745,"squad_mv_m":303.2395,"pct":64.881,"flop_rate":0.0465},{"club":"Crystal Palace","league":"Premier League","signings":33,"fees_m":365.47,"value_m":145.33,"squad_mv_m":180.91,"pct":80.3328,"flop_rate":0.1818},{"club":"Spezia Calcio","league":"Serie A","signings":18,"fees_m":39.27,"value_m":14.88,"squad_mv_m":57.7583,"pct":25.7625,"flop_rate":0.5},{"club":"Wolfsburg","league":"Bundesliga","signings":47,"fees_m":360.03,"value_m":124.42,"squad_mv_m":192.0864,"pct":64.7729,"flop_rate":0.234},{"club":"Salernitana","league":"Serie A","signings":21,"fees_m":79.84,"value_m":26.81,"squad_mv_m":70.32,"pct":38.1257,"flop_rate":0.5238},{"club":"Saint-Étienne","league":"Ligue 1","signings":16,"fees_m":44.55,"value_m":14.95,"squad_mv_m":91.525,"pct":16.3343,"flop_rate":0.1875},{"club":"Chievo Verona","league":"Serie A","signings":11,"fees_m":18.8,"value_m":5.9,"squad_mv_m":45.845,"pct":12.8695,"flop_rate":0.3636},{"club":"Hannover 96","league":"Bundesliga","signings":12,"fees_m":36.08,"value_m":10.92,"squad_mv_m":59.255,"pct":18.4288,"flop_rate":0.25},{"club":"Hoffenheim","league":"Bundesliga","signings":33,"fees_m":172.088,"value_m":51.962,"squad_mv_m":148.9175,"pct":34.8931,"flop_rate":0.3333},{"club":"Fulham","league":"Premier League","signings":18,"fees_m":207.57,"value_m":62.43,"squad_mv_m":180.4938,"pct":34.5885,"flop_rate":0.0556},{"club":"RCD Mallorca","league":"LaLiga","signings":14,"fees_m":50.02,"value_m":14.68,"squad_mv_m":63.65,"pct":23.0636,"flop_rate":0.2857},{"club":"Liverpool","league":"Premier League","signings":42,"fees_m":1161.43,"value_m":326.37,"squad_mv_m":587.1091,"pct":55.5893,"flop_rate":0.1429},{"club":"Leipzig","league":"Bundesliga","signings":41,"fees_m":690.1,"value_m":192.7,"squad_mv_m":384.1656,"pct":50.1607,"flop_rate":0.2439},{"club":"FC Nantes","league":"Ligue 1","signings":26,"fees_m":89.55,"value_m":24.45,"squad_mv_m":87.325,"pct":27.9989,"flop_rate":0.3077},{"club":"Real Madrid","league":"LaLiga","signings":35,"fees_m":1004.65,"value_m":264.85,"squad_mv_m":786.015,"pct":33.6953,"flop_rate":0.1429},{"club":"Villarreal","league":"LaLiga","signings":34,"fees_m":279.97,"value_m":69.23,"squad_mv_m":206.5682,"pct":33.5144,"flop_rate":0.1176},{"club":"Granada CF","league":"LaLiga","signings":27,"fees_m":81.93,"value_m":20.12,"squad_mv_m":65.2321,"pct":30.8437,"flop_rate":0.2222},{"club":"Torino","league":"Serie A","signings":47,"fees_m":261.3,"value_m":63.125,"squad_mv_m":139.215,"pct":45.3435,"flop_rate":0.2553},{"club":"Brentford","league":"Premier League","signings":12,"fees_m":157.8,"value_m":35.9,"squad_mv_m":255.1333,"pct":14.0711,"flop_rate":0.25},{"club":"CA Osasuna","league":"LaLiga","signings":10,"fees_m":33.5,"value_m":7.6,"squad_mv_m":103.582,"pct":7.3372,"flop_rate":0.2},{"club":"Napoli","league":"Serie A","signings":45,"fees_m":678.07,"value_m":147.33,"squad_mv_m":368.9695,"pct":39.9301,"flop_rate":0.1333},{"club":"Leicester","league":"Premier League","signings":36,"fees_m":580.36,"value_m":117.64,"squad_mv_m":315.1361,"pct":37.3299,"flop_rate":0.25},{"club":"Sassuolo","league":"Serie A","signings":57,"fees_m":366.66,"value_m":74.19,"squad_mv_m":133.5223,"pct":55.5638,"flop_rate":0.3158},{"club":"Bayern Munich","league":"Bundesliga","signings":31,"fees_m":869.75,"value_m":161.95,"squad_mv_m":642.4182,"pct":25.2094,"flop_rate":0.1613},{"club":"Nice","league":"Ligue 1","signings":35,"fees_m":282.1,"value_m":51.05,"squad_mv_m":143.4028,"pct":35.599,"flop_rate":0.2571},{"club":"UD Almería","league":"LaLiga","signings":14,"fees_m":73.25,"value_m":13.05,"squad_mv_m":72.9125,"pct":17.8982,"flop_rate":0.4286},{"club":"Nott'm Forest","league":"Premier League","signings":27,"fees_m":316.03,"value_m":55.27,"squad_mv_m":205.45,"pct":26.9019,"flop_rate":0.4444},{"club":"Atlético","league":"LaLiga","signings":43,"fees_m":777.2,"value_m":135.15,"squad_mv_m":523.5025,"pct":25.8165,"flop_rate":0.0233},{"club":"Bournemouth","league":"Premier League","signings":27,"fees_m":431.94,"value_m":72.31,"squad_mv_m":162.3036,"pct":44.5523,"flop_rate":0.3333},{"club":"1.FC Köln","league":"Bundesliga","signings":23,"fees_m":90,"value_m":14.4,"squad_mv_m":84.7125,"pct":16.9987,"flop_rate":0.3043},{"club":"Espanyol","league":"LaLiga","signings":22,"fees_m":129.95,"value_m":17.85,"squad_mv_m":105.7938,"pct":16.8725,"flop_rate":0.1364},{"club":"Watford","league":"Premier League","signings":31,"fees_m":253.9,"value_m":34.8,"squad_mv_m":150.2583,"pct":23.1601,"flop_rate":0.2581},{"club":"Monaco","league":"Ligue 1","signings":65,"fees_m":898.45,"value_m":122.05,"squad_mv_m":259.4518,"pct":47.0415,"flop_rate":0.2615},{"club":"FC Schalke 04","league":"Bundesliga","signings":22,"fees_m":149.13,"value_m":19.97,"squad_mv_m":149.8107,"pct":13.3302,"flop_rate":0.1818},{"club":"Man City","league":"Premier League","signings":62,"fees_m":1804.53,"value_m":233.92,"squad_mv_m":650.3068,"pct":35.9707,"flop_rate":0.1613},{"club":"Stade Rennais","league":"Ligue 1","signings":45,"fees_m":435.99,"value_m":56.06,"squad_mv_m":131.8227,"pct":42.5268,"flop_rate":0.2},{"club":"Fiorentina","league":"Serie A","signings":51,"fees_m":393.57,"value_m":39.88,"squad_mv_m":194.085,"pct":20.5477,"flop_rate":0.2941},{"club":"Marseille","league":"Ligue 1","signings":47,"fees_m":455.05,"value_m":45.55,"squad_mv_m":166.4477,"pct":27.3659,"flop_rate":0.1489},{"club":"Inter","league":"Serie A","signings":50,"fees_m":851.12,"value_m":81.68,"squad_mv_m":390.3259,"pct":20.9261,"flop_rate":0.18},{"club":"FC Metz","league":"Ligue 1","signings":14,"fees_m":32.35,"value_m":3,"squad_mv_m":62.49,"pct":4.8008,"flop_rate":0.3571},{"club":"AC Milan","league":"Serie A","signings":52,"fees_m":833.62,"value_m":75.58,"squad_mv_m":348.4618,"pct":21.6896,"flop_rate":0.1538},{"club":"Newcastle","league":"Premier League","signings":39,"fees_m":779.66,"value_m":57.64,"squad_mv_m":229.3111,"pct":25.1362,"flop_rate":0.2308},{"club":"Stade Reims","league":"Ligue 1","signings":30,"fees_m":118.65,"value_m":8.55,"squad_mv_m":77.3063,"pct":11.0599,"flop_rate":0.3667},{"club":"Hamburg","league":"Bundesliga","signings":11,"fees_m":57.7,"value_m":3.3,"squad_mv_m":49.7437,"pct":6.634,"flop_rate":0},{"club":"Burnley","league":"Premier League","signings":27,"fees_m":264.36,"value_m":12.54,"squad_mv_m":131.775,"pct":9.5162,"flop_rate":0.2593},{"club":"Wolves","league":"Premier League","signings":42,"fees_m":601.996,"value_m":23.404,"squad_mv_m":333.3917,"pct":7.02,"flop_rate":0.2857},{"club":"Tottenham","league":"Premier League","signings":48,"fees_m":1115.68,"value_m":42.82,"squad_mv_m":485.18,"pct":8.8256,"flop_rate":0.1667},{"club":"Swansea","league":"Premier League","signings":11,"fees_m":62.59,"value_m":2.21,"squad_mv_m":77.701,"pct":2.8442,"flop_rate":0.0909},{"club":"Arsenal","league":"Premier League","signings":45,"fees_m":1230.73,"value_m":43.07,"squad_mv_m":447.0045,"pct":9.6352,"flop_rate":0.0889},{"club":"FC Lorient","league":"Ligue 1","signings":28,"fees_m":98.9,"value_m":2.35,"squad_mv_m":54,"pct":4.3519,"flop_rate":0.3571},{"club":"Southampton","league":"Premier League","signings":43,"fees_m":587.01,"value_m":7.79,"squad_mv_m":214.77,"pct":3.6271,"flop_rate":0.2558},{"club":"Everton","league":"Premier League","signings":42,"fees_m":763.85,"value_m":7.65,"squad_mv_m":295.8205,"pct":2.586,"flop_rate":0.1905},{"club":"Juventus","league":"Serie A","signings":58,"fees_m":1306.65,"value_m":-40.1,"squad_mv_m":471.2377,"pct":-8.5095,"flop_rate":0.1897},{"club":"PSG","league":"Ligue 1","signings":39,"fees_m":1561.5,"value_m":-79,"squad_mv_m":591.46,"pct":-13.3568,"flop_rate":0.1026},{"club":"SSC Napoli","league":"Serie A","signings":11,"fees_m":135.48,"value_m":-7.98,"squad_mv_m":255.91,"pct":-3.1183,"flop_rate":0.1818},{"club":"Norwich","league":"Premier League","signings":15,"fees_m":87.08,"value_m":-5.28,"squad_mv_m":96.9437,"pct":-5.4465,"flop_rate":0.3333},{"club":"Aston Villa","league":"Premier League","signings":39,"fees_m":639.45,"value_m":-38.8,"squad_mv_m":238.9563,"pct":-16.2373,"flop_rate":0.3333},{"club":"Leeds","league":"Premier League","signings":17,"fees_m":291.94,"value_m":-23.64,"squad_mv_m":216.7667,"pct":-10.9057,"flop_rate":0.2941},{"club":"Barcelona","league":"LaLiga","signings":41,"fees_m":1470.81,"value_m":-129.11,"squad_mv_m":751.5325,"pct":-17.1796,"flop_rate":0.0488},{"club":"Valencia","league":"LaLiga","signings":33,"fees_m":377.95,"value_m":-33.75,"squad_mv_m":219.985,"pct":-15.342,"flop_rate":0.1515},{"club":"AS Roma","league":"Serie A","signings":15,"fees_m":147.45,"value_m":-14.75,"squad_mv_m":239.5393,"pct":-6.1577,"flop_rate":0.2667},{"club":"Hertha BSC","league":"Bundesliga","signings":28,"fees_m":198.75,"value_m":-22.075,"squad_mv_m":149.7889,"pct":-14.7374,"flop_rate":0.1786},{"club":"West Ham","league":"Premier League","signings":46,"fees_m":805.7,"value_m":-108.7,"squad_mv_m":248.8175,"pct":-43.6866,"flop_rate":0.1739},{"club":"Cagliari","league":"Serie A","signings":30,"fees_m":141.72,"value_m":-19.22,"squad_mv_m":143.3837,"pct":-13.4046,"flop_rate":0.2667},{"club":"Monza","league":"Serie A","signings":13,"fees_m":67.22,"value_m":-11.62,"squad_mv_m":85.5375,"pct":-13.5847,"flop_rate":0.3077},{"club":"Chelsea","league":"Premier League","signings":60,"fees_m":2228,"value_m":-476,"squad_mv_m":571.6864,"pct":-83.2624,"flop_rate":0.1167},{"club":"West Brom","league":"Premier League","signings":11,"fees_m":110.45,"value_m":-33.15,"squad_mv_m":123.75,"pct":-26.7879,"flop_rate":0.4545},{"club":"Sheff Utd","league":"Premier League","signings":15,"fees_m":168.75,"value_m":-53.25,"squad_mv_m":101.4583,"pct":-52.4846,"flop_rate":0.4667},{"club":"Man Utd","league":"Premier League","signings":39,"fees_m":1741.35,"value_m":-629.85,"squad_mv_m":621.6818,"pct":-101.3139,"flop_rate":0.1282},{"club":"Parma","league":"Serie A","signings":17,"fees_m":86.153,"value_m":-48.153,"squad_mv_m":81.5375,"pct":-59.0563,"flop_rate":0.5294}],"corr":[{"var1":"Value created","var2":"Value created","r":1},{"var1":"Value created","var2":"True flop","r":-0.228},{"var1":"Value created","var2":"Fee","r":-0.259},{"var1":"Value created","var2":"Market value at signing","r":-0.176},{"var1":"Value created","var2":"Fee premium","r":-0.218},{"var1":"Value created","var2":"Age","r":-0.197},{"var1":"Value created","var2":"Prior-12m minutes","r":-0.09},{"var1":"Value created","var2":"Prior-12m goals","r":-0.112},{"var1":"Value created","var2":"Prior-12m assists","r":-0.086},{"var1":"True flop","var2":"Value created","r":-0.228},{"var1":"True flop","var2":"True flop","r":1},{"var1":"True flop","var2":"Fee","r":-0.129},{"var1":"True flop","var2":"Market value at signing","r":-0.162},{"var1":"True flop","var2":"Fee premium","r":0.014},{"var1":"True flop","var2":"Age","r":-0.113},{"var1":"True flop","var2":"Prior-12m minutes","r":-0.184},{"var1":"True flop","var2":"Prior-12m goals","r":-0.128},{"var1":"True flop","var2":"Prior-12m assists","r":-0.151},{"var1":"Fee","var2":"Value created","r":-0.259},{"var1":"Fee","var2":"True flop","r":-0.129},{"var1":"Fee","var2":"Fee","r":1},{"var1":"Fee","var2":"Market value at signing","r":0.854},{"var1":"Fee","var2":"Fee premium","r":0.539},{"var1":"Fee","var2":"Age","r":0.014},{"var1":"Fee","var2":"Prior-12m minutes","r":0.398},{"var1":"Fee","var2":"Prior-12m goals","r":0.424},{"var1":"Fee","var2":"Prior-12m assists","r":0.435},{"var1":"Market value at signing","var2":"Value created","r":-0.176},{"var1":"Market value at signing","var2":"True flop","r":-0.162},{"var1":"Market value at signing","var2":"Fee","r":0.854},{"var1":"Market value at signing","var2":"Market value at signing","r":1},{"var1":"Market value at signing","var2":"Fee premium","r":0.022},{"var1":"Market value at signing","var2":"Age","r":0.129},{"var1":"Market value at signing","var2":"Prior-12m minutes","r":0.476},{"var1":"Market value at signing","var2":"Prior-12m goals","r":0.495},{"var1":"Market value at signing","var2":"Prior-12m assists","r":0.476},{"var1":"Fee premium","var2":"Value created","r":-0.218},{"var1":"Fee premium","var2":"True flop","r":0.014},{"var1":"Fee premium","var2":"Fee","r":0.539},{"var1":"Fee premium","var2":"Market value at signing","r":0.022},{"var1":"Fee premium","var2":"Fee premium","r":1},{"var1":"Fee premium","var2":"Age","r":-0.201},{"var1":"Fee premium","var2":"Prior-12m minutes","r":-0.011},{"var1":"Fee premium","var2":"Prior-12m goals","r":0.009},{"var1":"Fee premium","var2":"Prior-12m assists","r":0.061},{"var1":"Age","var2":"Value created","r":-0.197},{"var1":"Age","var2":"True flop","r":-0.113},{"var1":"Age","var2":"Fee","r":0.014},{"var1":"Age","var2":"Market value at signing","r":0.129},{"var1":"Age","var2":"Fee premium","r":-0.201},{"var1":"Age","var2":"Age","r":1},{"var1":"Age","var2":"Prior-12m minutes","r":0.376},{"var1":"Age","var2":"Prior-12m goals","r":0.194},{"var1":"Age","var2":"Prior-12m assists","r":0.17},{"var1":"Prior-12m minutes","var2":"Value created","r":-0.09},{"var1":"Prior-12m minutes","var2":"True flop","r":-0.184},{"var1":"Prior-12m minutes","var2":"Fee","r":0.398},{"var1":"Prior-12m minutes","var2":"Market value at signing","r":0.476},{"var1":"Prior-12m minutes","var2":"Fee premium","r":-0.011},{"var1":"Prior-12m minutes","var2":"Age","r":0.376},{"var1":"Prior-12m minutes","var2":"Prior-12m minutes","r":1},{"var1":"Prior-12m minutes","var2":"Prior-12m goals","r":0.509},{"var1":"Prior-12m minutes","var2":"Prior-12m assists","r":0.573},{"var1":"Prior-12m goals","var2":"Value created","r":-0.112},{"var1":"Prior-12m goals","var2":"True flop","r":-0.128},{"var1":"Prior-12m goals","var2":"Fee","r":0.424},{"var1":"Prior-12m goals","var2":"Market value at signing","r":0.495},{"var1":"Prior-12m goals","var2":"Fee premium","r":0.009},{"var1":"Prior-12m goals","var2":"Age","r":0.194},{"var1":"Prior-12m goals","var2":"Prior-12m minutes","r":0.509},{"var1":"Prior-12m goals","var2":"Prior-12m goals","r":1},{"var1":"Prior-12m goals","var2":"Prior-12m assists","r":0.627},{"var1":"Prior-12m assists","var2":"Value created","r":-0.086},{"var1":"Prior-12m assists","var2":"True flop","r":-0.151},{"var1":"Prior-12m assists","var2":"Fee","r":0.435},{"var1":"Prior-12m assists","var2":"Market value at signing","r":0.476},{"var1":"Prior-12m assists","var2":"Fee premium","r":0.061},{"var1":"Prior-12m assists","var2":"Age","r":0.17},{"var1":"Prior-12m assists","var2":"Prior-12m minutes","r":0.573},{"var1":"Prior-12m assists","var2":"Prior-12m goals","r":0.627},{"var1":"Prior-12m assists","var2":"Prior-12m assists","r":1}],"position":[{"position":"Attack","n":1177,"p25":-4.2,"median":-0.25,"p75":4.74,"mean":1.3604},{"position":"Defender","n":1195,"p25":-1.725,"median":0.5,"p75":5,"mean":2.1864},{"position":"Goalkeeper","n":280,"p25":-1.425,"median":0,"p75":3,"mean":1.1523},{"position":"Midfield","n":1119,"p25":-2.35,"median":0.24,"p75":5,"mean":2.4643}],"overall":{"flop_rate":0.2137,"n_outcome":3771,"flops":806}}/*DATA-END*/</script>
+<script>
+"use strict";
+// strip the two data markers (written without the literal marker text so the R script's search can't match them)
+const MARK = /\/\*DATA-(START|END)\*\//g;
+const D = JSON.parse(document.getElementById("data").textContent.replace(MARK, ""));
+const NS = "http://www.w3.org/2000/svg";
+const LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1"];
+const LCOL = { "Premier League": "var(--c1)", "LaLiga": "var(--c2)", "Serie A": "var(--c3)", "Bundesliga": "var(--c4)", "Ligue 1": "var(--c5)" };
+const LCODE = { GB1: "Premier League", ES1: "LaLiga", IT1: "Serie A", L1: "Bundesliga", FR1: "Ligue 1" };
+
+// ---------- helpers ----------
+const fmtN = n => n.toLocaleString("en-US");
+const eur = (m, d = 0) => (m < 0 ? "\u2212\u20ac" : "\u20ac") + Math.abs(m).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d }) + "m";
+const pct = (r, d = 0) => (100 * r).toFixed(d) + "%";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function svg(container, w, h) {
+  container.innerHTML = "";
+  return el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }, container);
+}
+function text(parent, x, y, str, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = str; return t; }
+function scale(d0, d1, r0, r1) { return v => r0 + (v - d0) / (d1 - d0) * (r1 - r0); }
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p * 2) / 2 * p; }
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  const show = e => { tip.innerHTML = html(); tip.style.display = "block"; move(e); };
+  const move = e => {
+    const x = e.clientX + 14, y = e.clientY + 14, r = tip.getBoundingClientRect();
+    tip.style.left = Math.min(x, innerWidth - r.width - 8) + "px";
+    tip.style.top = Math.min(y, innerHeight - r.height - 8) + "px";
+  };
+  node.addEventListener("mouseenter", show); node.addEventListener("mousemove", move);
+  node.addEventListener("mouseleave", () => tip.style.display = "none");
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("focus", () => { tip.innerHTML = html(); tip.style.display = "block";
+    const b = node.getBoundingClientRect(); tip.style.left = (b.right + 8) + "px"; tip.style.top = b.top + "px"; });
+  node.addEventListener("blur", () => tip.style.display = "none");
+}
+function yGrid(g, ys, ticks, x0, x1, fmt) {
+  const gg = el("g", { class: "grid" }, g);
+  ticks.forEach(t => { el("line", { x1: x0, x2: x1, y1: ys(t), y2: ys(t) }, gg);
+    text(g, x0 - 6, ys(t) + 4, fmt(t), { "text-anchor": "end", class: "muted" }); });
+}
+function table(id, rows, cols) {
+  const head = "<tr>" + cols.map(c => `<th>${c[0]}</th>`).join("") + "</tr>";
+  const body = rows.map(r => "<tr>" + cols.map(c => `<td>${c[1](r)}</td>`).join("") + "</tr>").join("");
+  document.getElementById(id).innerHTML = `<table>${head}${body}</table>`;
+}
+// rounded-top bar (4px) anchored to baseline
+function bar(g, x, y, w, h, fill) {
+  const r = Math.min(4, h, w / 2);
+  if (h <= 0) return el("rect", { x, y, width: w, height: 0, fill }, g);
+  const d = `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
+  return el("path", { d, fill }, g);
+}
+
+// ---------- KPIs ----------
+(function kpis() {
+  const totalFees = D.fees.reduce((s, r) => s + r.fees_m, 0), n = D.fees.reduce((s, r) => s + r.n, 0);
+  const items = [[fmtN(n), "paid signings, 2013/14\u20132025/26"], ["\u20ac" + (totalFees / 1000).toFixed(1) + "bn", "in transfer fees"],
+                 [fmtN(D.overall.n_outcome), "signings with a two-year outcome"],
+                 [pct(D.overall.flop_rate, 1), `true flops (${fmtN(D.overall.flops)} of ${fmtN(D.overall.n_outcome)})`]];
+  document.getElementById("kpis").innerHTML = items.map(i => `<li><span class="big">${i[0]}</span><span class="lab">${i[1]}</span></li>`).join("");
+})();
+
+// ---------- 1. fees stacked bars with league toggles ----------
+(function fees() {
+  const on = new Set(LEAGUES);
+  const seasons = [...new Set(D.fees.map(r => r.season))].sort();
+  const box = document.getElementById("fees-toggles");
+  LEAGUES.forEach(l => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.setAttribute("aria-pressed", "true");
+    b.innerHTML = `<span class="sw" style="background:${LCOL[l]}"></span>${l}`;
+    b.onclick = () => { if (on.has(l)) { if (on.size > 1) on.delete(l); } else on.add(l);
+      b.setAttribute("aria-pressed", on.has(l)); draw(); };
+    box.appendChild(b);
+  });
+  function draw() {
+    const W = 900, H = 380, m = { l: 64, r: 10, t: 10, b: 52 };
+    const s = svg(document.getElementById("c-fees"), W, H);
+    const tot = seasons.map(se => D.fees.filter(r => r.season === se && on.has(r.league)).reduce((a, r) => a + r.fees_m, 0));
+    const ymax = niceMax(Math.max(...tot));
+    const ys = scale(0, ymax, H - m.b, m.t), bw = (W - m.l - m.r) / seasons.length;
+    yGrid(s, ys, [0, .25, .5, .75, 1].map(f => f * ymax), m.l, W - m.r, v => eur(v));
+    seasons.forEach((se, i) => {
+      let acc = 0;
+      const x = m.l + i * bw + bw * 0.14, w = bw * 0.72;
+      const rows = LEAGUES.filter(l => on.has(l)).map(l => D.fees.find(r => r.season === se && r.league === l)).filter(Boolean);
+      rows.forEach((r, j) => {
+        const y0 = ys(acc), y1 = ys(acc + r.fees_m);
+        const top = j === rows.length - 1;
+        const node = top ? bar(s, x, y1, w, Math.max(0, y0 - y1 - 2), LCOL[r.league])
+                         : el("rect", { x, y: y1, width: w, height: Math.max(0, y0 - y1 - 2), fill: LCOL[r.league] }, s);
+        hover(node, () => `<b>${se} \u00b7 ${r.league}</b>${eur(r.fees_m)} in fees<br>${fmtN(r.n)} signings`);
+        acc += r.fees_m;
+      });
+      text(s, x + w / 2, H - m.b + 16, se.replace("20", "").replace("/", "/"), { "text-anchor": "middle", class: "muted", "font-size": 11 });
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: ys(0), y2: ys(0), class: "zero" }, s);
+  }
+  draw();
+  table("t-fees", seasons.map(se => ({ se, rows: D.fees.filter(r => r.season === se) })),
+        [["Season", r => r.se], ...LEAGUES.map(l => [l, r => { const x = r.rows.find(q => q.league === l); return x ? `${eur(x.fees_m)} (n=${x.n})` : "\u2013"; }])]);
+})();
+
+// ---------- generic horizontal bar (fig 2) ----------
+(function source() {
+  const rows = [...D.source].sort((a, b) => b.per_eur - a.per_eur);
+  const W = 900, H = 60 + rows.length * 70, m = { l: 300, r: 160, t: 10, b: 36 };
+  const s = svg(document.getElementById("c-source"), W, H);
+  const xmax = niceMax(Math.max(...rows.map(r => r.per_eur)));
+  const xs = scale(0, xmax, m.l, W - m.r), bh = 34;
+  [0, .5, 1].map(f => f * xmax).forEach(t => { el("line", { x1: xs(t), x2: xs(t), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }, s);
+    text(s, xs(t), H - m.b + 18, "\u20ac" + t.toFixed(2), { "text-anchor": "middle", class: "muted" }); });
+  rows.forEach((r, i) => {
+    const y = m.t + 20 + i * 70;
+    text(s, m.l - 10, y + bh / 2 + 4, r.label, { "text-anchor": "end" });
+    const node = el("rect", { x: m.l, y, width: xs(r.per_eur) - m.l, height: bh, rx: 4, fill: "var(--accent)" }, s);
+    text(s, xs(r.per_eur) + 8, y + bh / 2 + 4, `+\u20ac${r.per_eur.toFixed(2)} per \u20ac1 (n = ${fmtN(r.n)})`);
+    hover(node, () => `<b>${r.label}</b>${fmtN(r.n)} signings<br>Fees ${eur(r.fees_m)}<br>Value created ${eur(r.value_m)}<br>= ${r.per_eur.toFixed(2)} per \u20ac1 of fee`);
+  });
+  el("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, class: "zero" }, s);
+  table("t-source", rows, [["Came from", r => r.label], ["n", r => fmtN(r.n)], ["Fees", r => eur(r.fees_m)], ["Value created", r => eur(r.value_m)], ["Per \u20ac1", r => r.per_eur.toFixed(2)]]);
+})();
+
+// ---------- vertical rate bars with optional groups (figs 3 and 4) ----------
+function rateBars(id, cats, series, getRow, labelFor, catLabel) {
+  const W = 900, H = 380, m = { l: 54, r: 10, t: 24, b: 56 };
+  const s = svg(document.getElementById(id), W, H);
+  const rows = cats.flatMap(c => series.map(se => getRow(c, se.key))).filter(Boolean);
+  const ymax = Math.max(0.3, niceMax(Math.max(...rows.map(r => r.rate)) * 1.12));
+  const ys = scale(0, ymax, H - m.b, m.t), cw = (W - m.l - m.r) / cats.length;
+  yGrid(s, ys, [0, .1, .2, .3, .4, .5].filter(t => t <= ymax), m.l, W - m.r, v => pct(v));
+  cats.forEach((c, i) => {
+    const present = series.filter(se => getRow(c, se.key));
+    const gw = cw * 0.72, bw = gw / Math.max(1, series.length), x0 = m.l + i * cw + (cw - gw) / 2;
+    present.forEach(se => {
+      const r = getRow(c, se.key), k = series.indexOf(se);
+      const x = x0 + k * bw + 1, w = bw - 2, y = ys(r.rate);
+      const node = bar(s, x, y, w, ys(0) - y, se.color);
+      text(s, x + w / 2, y - 18, pct(r.rate), { "text-anchor": "middle", "font-weight": 600 });
+      text(s, x + w / 2, y - 5, "n=" + fmtN(r.n), { "text-anchor": "middle", class: "muted", "font-size": 10.5 });
+      hover(node, () => labelFor(c, se, r));
+    });
+    catLabel(s, m.l + i * cw + cw / 2, H - m.b + 16, c);
+  });
+  const ov = D.overall.flop_rate;
+  el("line", { x1: m.l, x2: W - m.r, y1: ys(ov), y2: ys(ov), stroke: "var(--text-2)", "stroke-dasharray": "5 4" }, s);
+  el("line", { x1: m.l, x2: W - m.r, y1: ys(0), y2: ys(0), class: "zero" }, s);
+}
+(function age() {
+  const cats = D.age.map(r => r.band);
+  rateBars("c-age", cats, [{ key: "all", color: "var(--accent)" }], c => D.age.find(r => r.band === c),
+    (c, se, r) => `<b>Age ${c}</b>True flop rate ${pct(r.rate, 1)}<br>${fmtN(r.flops)} flops of ${fmtN(r.n)} signings`,
+    (s, x, y, c) => text(s, x, y, c, { "text-anchor": "middle" }));
+  table("t-age", D.age, [["Age", r => r.band], ["Signings", r => fmtN(r.n)], ["True flops", r => fmtN(r.flops)], ["Rate", r => pct(r.rate, 1)]]);
+})();
+(function premium() {
+  const SER = [{ key: "Fee under \u20ac5m", color: "var(--c2)" }, { key: "Fee \u20ac5m or more", color: "var(--c1)" }];
+  let mode = "both";
+  const box = document.getElementById("prem-toggles");
+  [["both", "Both"], [SER[0].key, "Fee under \u20ac5m"], [SER[1].key, "Fee \u20ac5m or more"]].forEach(([k, lab], i) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.setAttribute("aria-pressed", i === 0);
+    b.innerHTML = (i ? `<span class="sw" style="background:${SER[i - 1].color}"></span>` : "") + lab;
+    b.onclick = () => { mode = k; [...box.children].forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
+    box.appendChild(b);
+  });
+  const cats = [1, 2, 3, 4, 5];
+  const labels = Object.fromEntries(D.premium.map(r => [r.q, r.label]));
+  function draw() {
+    const ser = mode === "both" ? SER : SER.filter(s => s.key === mode);
+    rateBars("c-premium", cats, ser, (c, k) => D.premium.find(r => r.q === c && r.fee_size === k),
+      (c, se, r) => `<b>${labels[c]} \u00b7 ${se.key}</b>True flop rate ${pct(r.rate, 1)}<br>${fmtN(r.flops)} flops of ${fmtN(r.n)} signings`,
+      (s, x, y, c) => { const [q, ...rest] = labels[c].split(" "); text(s, x, y, q, { "text-anchor": "middle", "font-weight": 600 });
+                        text(s, x, y + 15, rest.join(" "), { "text-anchor": "middle", class: "muted", "font-size": 11 }); });
+  }
+  draw();
+  table("t-premium", D.premium, [["Premium group", r => r.label], ["Fee size", r => r.fee_size], ["Signings", r => fmtN(r.n)], ["True flops", r => fmtN(r.flops)], ["Rate", r => pct(r.rate, 1)]]);
+})();
+
+// ---------- 5. club scatter with search and league filter ----------
+(function clubs() {
+  const C = D.clubs.filter(r => r.squad_mv_m != null);
+  const search = document.getElementById("club-search"), sel = document.getElementById("club-league");
+  document.getElementById("club-list").innerHTML = C.map(r => `<option value="${r.club}">`).sort().join("");
+  LEAGUES.forEach(l => sel.insertAdjacentHTML("beforeend", `<option>${l}</option>`));
+  const sorted = [...C].sort((a, b) => b.value_m - a.value_m);
+  const labelled = new Set([...sorted.slice(0, 5), ...sorted.slice(-5)].map(r => r.club));
+  function draw() {
+    const W = 900, H = 500, m = { l: 70, r: 20, t: 44, b: 48 };
+    const s = svg(document.getElementById("c-clubs"), W, H);
+    const q = search.value.trim().toLowerCase(), lg = sel.value;
+    const xmax = niceMax(Math.max(...C.map(r => r.squad_mv_m)));
+    const ymin = Math.floor(Math.min(...C.map(r => r.value_m)) / 250) * 250, ymaxv = Math.ceil(Math.max(...C.map(r => r.value_m)) / 250) * 250;
+    const xs = scale(0, xmax, m.l, W - m.r), ys = scale(ymin, ymaxv, H - m.b, m.t);
+    const ticks = []; for (let t = ymin; t <= ymaxv; t += 250) ticks.push(t);
+    yGrid(s, ys, ticks, m.l, W - m.r, v => eur(v));
+    [0, .25, .5, .75, 1].map(f => f * xmax).forEach(t => text(s, xs(t), H - m.b + 18, eur(t), { "text-anchor": "middle", class: "muted" }));
+    text(s, (m.l + W - m.r) / 2, H - 6, "Average squad market value in seasons it signed players", { "text-anchor": "middle", class: "muted" });
+    text(s, 14, (m.t + H - m.b) / 2, "Total value created", { "text-anchor": "middle", class: "muted", transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` });
+    el("line", { x1: m.l, x2: W - m.r, y1: ys(0), y2: ys(0), class: "zero" }, s);
+    const match = r => (!lg || r.league === lg) && (!q || r.club.toLowerCase().includes(q));
+    const order = [...C].sort((a, b) => match(a) - match(b)); // matches drawn last (on top)
+    const labels = [];
+    order.forEach(r => {
+      const hit = match(r), cx = xs(r.squad_mv_m), cy = ys(r.value_m), rad = 3 + Math.sqrt(r.signings) * 1.1;
+      const dot = el("circle", { cx, cy, r: rad, fill: hit ? LCOL[r.league] : "var(--axis)", "fill-opacity": hit ? 0.75 : 0.18,
+                                 stroke: "var(--surface)", "stroke-width": 2 }, s);
+      hover(dot, () => `<b>${r.club}</b>${r.league}<br>${fmtN(r.signings)} signings, fees ${eur(r.fees_m)}<br>Value created ${eur(r.value_m)}<br>Avg squad market value ${eur(r.squad_mv_m)}<br>Value created = ${r.pct.toFixed(0)}% of squad market value<br>True flop rate ${pct(r.flop_rate)}`);
+      if ((q && hit) || (!q && labelled.has(r.club) && hit)) labels.push({ x: cx + rad + 4, y: cy + 4, club: r.club });
+    });
+    // labels: shift down when one would overlap a label already placed
+    const placed = [];
+    labels.sort((a, b) => a.y - b.y).forEach(L => {
+      const w = L.club.length * 6.5;
+      while (placed.some(P => Math.abs(P.y - L.y) < 13 && L.x < P.x + P.w && P.x < L.x + w)) L.y += 13;
+      placed.push({ ...L, w });
+      text(s, L.x, L.y, L.club, { "font-size": 11.5, "font-weight": q ? 700 : 400 });
+    });
+    // legend
+    let lx = m.l + 6;
+    LEAGUES.forEach(l => { el("circle", { cx: lx, cy: 14, r: 5, fill: LCOL[l] }, s); text(s, lx + 9, 18, l, { "font-size": 11 }); lx += 18 + l.length * 6.4; });
+  }
+  search.addEventListener("input", draw); sel.addEventListener("change", draw);
+  draw();
+  table("t-clubs", sorted, [["Club", r => r.club], ["League", r => r.league], ["Signings", r => fmtN(r.signings)], ["Value created", r => eur(r.value_m)],
+        ["Squad market value", r => eur(r.squad_mv_m)], ["% of squad MV", r => r.pct.toFixed(0) + "%"], ["Flop rate", r => pct(r.flop_rate)]]);
+})();
+
+// ---------- 6. correlation heatmap ----------
+(function corr() {
+  const vars = [...new Set(D.corr.map(r => r.var1))];
+  const W = 900, H = 560, m = { l: 190, r: 20, t: 10, b: 120 };
+  const s = svg(document.getElementById("c-corr"), W, H);
+  const cs = Math.min((W - m.l - m.r) / vars.length, (H - m.t - m.b) / vars.length);
+  const col = r => { const css = getComputedStyle(document.documentElement);
+    const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16));
+      const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
+    const mid = css.getPropertyValue("--div-mid"), neg = css.getPropertyValue("--div-neg"), pos = css.getPropertyValue("--div-pos");
+    return r < 0 ? mix(mid, neg, Math.min(1, -r)) : mix(mid, pos, Math.min(1, r)); };
+  vars.forEach((v1, i) => vars.forEach((v2, j) => {
+    const r = D.corr.find(c => c.var1 === v1 && c.var2 === v2).r;
+    const x = m.l + i * cs, y = m.t + j * cs;
+    const cell = el("rect", { x: x + 1, y: y + 1, width: cs - 2, height: cs - 2, rx: 3, fill: col(r) }, s);
+    text(s, x + cs / 2, y + cs / 2 + 4, r.toFixed(2), { "text-anchor": "middle", "font-size": 11, "pointer-events": "none" });
+    hover(cell, () => `<b>${v1} \u00d7 ${v2}</b>r = ${r.toFixed(3)}<br>n = ${fmtN(D.overall.n_outcome)} (pairwise complete)`);
+  }));
+  vars.forEach((v, j) => text(s, m.l - 8, m.t + j * cs + cs / 2 + 4, v, { "text-anchor": "end" }));
+  vars.forEach((v, i) => { const x = m.l + i * cs + cs / 2, y = m.t + vars.length * cs + 10;
+    text(s, x, y, v, { "text-anchor": "end", transform: `rotate(-40 ${x} ${y})` }); });
+})();
+
+// ---------- 7. position median and IQR ----------
+(function position() {
+  const rows = [...D.position].sort((a, b) => b.median - a.median);
+  const W = 900, H = 60 + rows.length * 64, m = { l: 120, r: 110, t: 10, b: 40 };
+  const s = svg(document.getElementById("c-position"), W, H);
+  const lo = Math.floor(Math.min(...rows.map(r => r.p25)) - 1), hi = Math.ceil(Math.max(...rows.map(r => r.p75)) + 1);
+  const xs = scale(lo, hi, m.l, W - m.r);
+  for (let t = Math.ceil(lo / 2) * 2; t <= hi; t += 2) { el("line", { x1: xs(t), x2: xs(t), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }, s);
+    text(s, xs(t), H - m.b + 18, eur(t), { "text-anchor": "middle", class: "muted" }); }
+  el("line", { x1: xs(0), x2: xs(0), y1: m.t, y2: H - m.b, class: "zero" }, s);
+  rows.forEach((r, i) => {
+    const y = m.t + 30 + i * 64;
+    text(s, m.l - 12, y + 4, r.position, { "text-anchor": "end" });
+    el("line", { x1: xs(r.p25), x2: xs(r.p75), y1: y, y2: y, stroke: "var(--accent)", "stroke-width": 8, "stroke-opacity": 0.35, "stroke-linecap": "round" }, s);
+    el("circle", { cx: xs(r.median), cy: y, r: 7, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 }, s);
+    text(s, xs(r.p75) + 12, y + 4, "n = " + fmtN(r.n), { class: "muted" });
+    const hit = el("rect", { x: m.l, y: y - 20, width: W - m.l - m.r, height: 40, class: "hit" }, s);
+    hover(hit, () => `<b>${r.position}</b>${fmtN(r.n)} signings<br>Median ${eur(r.median, 2)}<br>Middle 50%: ${eur(r.p25, 2)} to ${eur(r.p75, 2)}<br>Mean ${eur(r.mean, 2)}`);
+  });
+  table("t-position", rows, [["Position", r => r.position], ["n", r => fmtN(r.n)], ["25th pct", r => eur(r.p25, 2)], ["Median", r => eur(r.median, 2)], ["75th pct", r => eur(r.p75, 2)], ["Mean", r => eur(r.mean, 2)]]);
+})();
+</script>
+</body>
+</html>
