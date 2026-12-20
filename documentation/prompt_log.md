@@ -199,3 +199,9 @@ Assistant: Claude (Claude Code / Claude app, model Opus 5.5), used as a planning
 **What it did:** Kept Carlo's figure 4 title ("At a higher fee, clubs can afford to overpay...") after the assistant had suggested an alternative ("Overpaying hurts most on cheap deals"). Confirmed that any existing Overleaf account works for the LaTeX report; it is separate from GitHub.
 **Files:** documentation/prompt_log.md
 **Note:** KEY (Carlo kept his own wording for figure 4)
+
+### 2026-12-19 5:35 PM PT · Static report draft (Part 9)
+**Prompt:** (no new prompt; next step from the agreed plan, after "I belive I do have an overleaf account already... The current CHart 4 title is fine.")
+**What it did:** Drafted the LaTeX report (report/static/main.tex) for a sporting director: executive summary, problem statements, data and provenance, preparation decisions, the 7 figures with Carlo's agreed titles and paragraphs built from his own findings, model tables, limitations, next steps (including Carlo's counterattack question as further research) and an AI-use statement. Every interpretation paragraph is marked %CARLO-REVIEW for Carlo to rewrite or approve. Added scripts/08_report_assets.R, which copies the figures, writes the LaTeX tables from the R outputs and zips the folder for Overleaf. Not test-compiled: LaTeX is not installed on this Mac.
+**Files:** report/static/main.tex, report/static/figures/*, report/static/tables/*, report/static/overleaf_upload.zip, scripts/08_report_assets.R, scripts/00_master.R, README.md, documentation/prompt_log.md
+**Note:** ASSIST-ERR (limit: could not compile the LaTeX locally; first compile happens in Overleaf)

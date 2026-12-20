@@ -1,0 +1,227 @@
+% Static report: Who Overpays in the Transfer Market?
+% Compile with pdfLaTeX in Overleaf. Figures and tables come from the R scripts
+% (scripts/06_figures.R and scripts/08_report_assets.R); do not edit them here.
+% Paragraphs marked %CARLO-REVIEW are interpretation drafted from Carlo's own
+% notes in the project chat: Carlo rewrites or approves each one before submission.
+
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{eurosym}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt, topsep=4pt}
+\captionsetup{font=small, labelfont=bf}
+\newcommand{\EUR}{\euro}
+
+\title{\textbf{Who Overpays in the Transfer Market?}\\[4pt]
+\large Value creation and true flops in Europe's top five leagues, 2013/14--2025/26}
+\author{Ian Carlo Soto\\BUAN 314-370 Analytics Project}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{center}
+\small Prepared for a club's sporting director.\\
+Code and data pipeline: \url{https://github.com/IanCarlo24/buan314-370-project-soto}
+\end{center}
+\vfill
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Executive summary}
+%CARLO-REVIEW
+This report looks at 5,031 paid transfers into clubs playing in the Premier League, LaLiga, Serie A, the Bundesliga and Ligue 1 between 2013/14 and 2025/26 (\EUR57.3bn in fees). For the 3,771 signings made up to 2023/24, I compare the fee with the player's market value about two years later (\emph{value created}) and flag \emph{true flops}: players who lost resale value \emph{and} were in the bottom third of key contributions for their position.
+
+\begin{itemize}
+  \item %CARLO-REVIEW
+  The typical signing roughly holds its value (median value created \EUR0.08m), but 46\% of signings (1,732 of 3,771) lost resale value and 21.4\% (806) were true flops.
+  \item %CARLO-REVIEW
+  Signings aged 21 and under flop most often (32\%, n = 810); 28--30 year-olds the least (15\%, n = 438).
+  \item %CARLO-REVIEW
+  Paying a premium matters much more on cheap deals: under \EUR5m the flop rate rises from 12\% to 37\% as the premium grows; at \EUR5m or more it only moves from 13\% to 19\%.
+  \item %CARLO-REVIEW
+  Smaller clubs bought smarter: Frankfurt, Lille and Brighton each created value of about twice their average squad market value, as much as Liverpool or Dortmund, while Manchester United (\EUR$-$630m) and Chelsea (\EUR$-$476m) lost the most.
+  \item %CARLO-REVIEW
+  No single fact known at signing reliably predicts a flop. The two linear models explain 13.5\% (value created) and 5.7\% (true flop) of the variation.
+\end{itemize}
+
+%=====================================================================
+\section{Problem statements}
+
+\paragraph{Descriptive.} A club's sporting director needs to see how transfer fees compared with what players delivered in the two seasons after the move (market value change, minutes, goals, assists and clean sheets), across position, age, fee size, where the player came from, and buying club. The aim is to learn which kinds of signings, and which clubs, create value and which produce true flops.
+
+\paragraph{Predictive.} At the moment a deal is agreed, using only what is known then (fee, market value at signing, age, position, previous-12-month minutes, goals and assists, where the player came from, buying league), the director wants two estimates:
+\begin{itemize}
+  \item \textbf{Regression:} value created in euros = market value about two years after the transfer minus the fee.
+  \item \textbf{Classification:} true flop (yes/no) = the player lost resale value (value two years later below the fee) \emph{and} was in the bottom third of key contributions for his position over those two years. Key contributions: forwards and midfielders = goals + assists; defenders = clean sheets + goals + assists; goalkeepers = clean sheets. A clean sheet = the team conceded 0 while the player played 60+ minutes.
+\end{itemize}
+
+\paragraph{Prescriptive (proposal only).} Given those predictions, which targets should the club sign, and up to what fee, to maximize expected value created, subject to a fixed transfer budget and the squad's position needs? Section~\ref{sec:next} sketches how this could be done.
+
+%=====================================================================
+\section{Data and provenance}
+\begin{itemize}
+  \item \textbf{Source:} \emph{transfermarkt-datasets} by David Cariboo (\url{https://github.com/dcaribou/transfermarkt-datasets}), built by an automated pipeline from Transfermarkt.co.uk. License: CC0-1.0 (public domain dedication).
+  \item \textbf{Version:} files last updated by the publisher on 5 September 2026; match data run to early July 2026 and updates are paused. The download script checks every file against the publisher's server (MD5 checksum or file size); all eight files match.
+  \item \textbf{Tables used:} transfers (175,165 rows), players (50,149), player\_valuations (656,301), appearances (1,894,350), clubs (796), club\_games (177,916), games (88,958), competitions (65).
+  \item \textbf{Unit of analysis:} one paid transfer (fee $>$ 0) into a club that played in a top-five league in the season of the transfer.
+  \item \textbf{Squad market value:} for each club and season, the sum of Transfermarkt market values of the players listed at the club on 1 September. It estimates player worth, not club money, so it is never called a budget.
+\end{itemize}
+Full details (URLs, checksums, sizes) are in \texttt{documentation/data\_provenance.md}; the raw-data audit is in \texttt{documentation/data\_audit.md}.
+
+%=====================================================================
+\section{Data preparation}
+All changes are made by numbered R scripts and logged in \texttt{documentation/wrangling\_log.md}. Table~\ref{tab:counts} shows the row counts at each step.
+
+\begin{table}[H]
+\centering
+\caption{From raw transfers to the analysis table}
+\label{tab:counts}
+\small
+\input{tables/build_counts.tex}
+\end{table}
+
+Key decisions (all approved by me):
+\begin{itemize}
+  \item \textbf{League at the time of the transfer.} The clubs table stores only each club's latest league, so second-division signings by later-promoted clubs had slipped in (for example Brentford signing Ivan Toney in 2020). Using league match records, I kept only signings by clubs that were in a top-five league that season (6,011 $\rightarrow$ 5,031 rows).
+  \item \textbf{Duplicates.} The raw table has 118 duplicated player + date pairs, all free or unpaid same-day moves outside the scope; none remain.
+  \item \textbf{Missing values.} 53 signings with an outcome have no market value at signing (mostly teenagers bought from other clubs' youth teams) and 2 rows have no birth date. They are kept, not filled in; the models leave out these 55 rows. Setting the missing values to 0 was rejected because it would be false.
+  \item \textbf{Players with no tracked matches} get 0 games, minutes, goals and assists; the \emph{source} variable flags where they came from.
+  \item \textbf{Two-year outcome.} Only signings up to 30 June 2024 have a full two-year window inside the data (valuations end June 2026). The two-year value is the last valuation 18--30 months after each player's own transfer date, so value growth after major tournaments (e.g.\ Euro 2024) is captured. 3,771 signings have an outcome.
+\end{itemize}
+
+%=====================================================================
+\section{Descriptive findings}
+Unless noted, figures use the 3,771 signings with a two-year outcome; every bar shows its count.
+
+\subsection{Spending}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig01_spend_by_season_league.pdf}
+\caption{Total fees per season by league (all 5,031 signings).}
+\end{figure}
+%CARLO-REVIEW
+Spending on paid transfers grew from \EUR1.4bn in 2013/14 to \EUR7.7bn in 2025/26, with a dip in 2020/21 (\EUR3.5bn, the Covid season). Premier League clubs paid 43\% of all fees.
+
+\subsection{Where the player came from}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig02_value_per_eur_by_source.pdf}
+\caption{Value created per euro of fee, by where the player came from.}
+\end{figure}
+%CARLO-REVIEW
+The largest value creation per euro comes from leagues outside the data's tracked competitions (+\EUR1.20 per \EUR1 of fee, n = 305), ahead of youth, reserve and second-tier players (+\EUR0.54, n = 795) and players from tracked leagues (+\EUR0.10, n = 2,671). Clubs are applying ``buy small, sell big'', without necessarily selling: this is value on paper.
+
+\subsection{Age}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig03_flop_rate_by_age.pdf}
+\caption{True flop rate by age at signing.}
+\end{figure}
+%CARLO-REVIEW
+Players aged 21 and under are the riskiest buys: 32\% became true flops (n = 810). The next two age groups flop 12 and 14 percentage points less often (20\% for 22--24, n = 1,306; 18\% for 25--27, n = 1,036), and clubs buy 61\% and 28\% more of them than under-22s: a lower flop rate with room still to grow. Whether clubs choose this on purpose cannot be seen in the data.
+
+\subsection{Fee premium}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig04_flop_rate_by_premium_and_fee.pdf}
+\caption{True flop rate by fee premium (fee minus market value at signing), split by fee size.}
+\end{figure}
+%CARLO-REVIEW
+What first looks like overpaying does not necessarily mean a flop. Premium groups differ in fee size, so the chart splits cheap and expensive deals. Under \EUR5m, the flop rate rises from 12\% to 37\% as the premium grows; at \EUR5m or more it only moves from 13\% to 19\%. At a higher fee, the premium adds far less flop risk.
+
+\subsection{Clubs and squad market value}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig05_club_value_vs_squad_mv.pdf}
+\caption{Total value created by each club vs its average squad market value (115 clubs with 10+ signings).}
+\end{figure}
+%CARLO-REVIEW
+Smaller clubs were more careful and calculated with their signings. Among clubs with below-median squad market value, 52 of 57 (91\%) created positive value, against 45 of 58 (78\%) of the larger clubs. Frankfurt (+\EUR349m on an average squad market value of \EUR180m), Lille (+\EUR329m on \EUR154m) and Brighton (+\EUR337m on \EUR212m) created value worth about twice their squad market value, on a par with Liverpool (+\EUR326m on \EUR587m) and Dortmund (+\EUR377m on \EUR422m). Table~\ref{tab:clubs} lists the top and bottom ten.
+
+\begin{table}[H]
+\centering
+\caption{Clubs ranked by total value created: top and bottom 10 (clubs with 10+ signings)}
+\label{tab:clubs}
+\resizebox{\textwidth}{!}{\input{tables/club_ranking.tex}}
+\end{table}
+
+\subsection{What predicts outcomes}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig06_correlation_heatmap.pdf}
+\caption{Correlations between information known at signing and the two outcomes.}
+\end{figure}
+%CARLO-REVIEW
+Nothing known at signing truly tells whether a player will flop. The strongest link with a true flop is prior-12-month minutes ($r = -0.18$); the strongest with value created is the fee ($r = -0.26$), partly because the fee is part of the value-created formula.
+
+\subsection{Position}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig07_value_created_by_position.pdf}
+\caption{Value created by position: median and middle 50\% of signings.}
+\end{figure}
+%CARLO-REVIEW
+The typical attacker signing loses value (median $-$\EUR0.25m, n = 1,177), while the typical defender gains it (+\EUR0.50m, n = 1,195). Defenders are mainly cheaper (median fee \EUR5m vs \EUR8m for attackers); clubs pay above market value for both about equally often (57\% vs 59\%).
+
+\begin{table}[H]
+\centering
+\caption{Outcomes by group (signings with a two-year outcome)}
+\resizebox{\textwidth}{!}{\input{tables/outcome_by_group.tex}}
+\end{table}
+
+%=====================================================================
+\section{Predictive models}
+Both models are ordinary least squares regressions on all 3,771 signings with an outcome (3,716 used; 55 have a blank predictor). There is no train/test split and no automatic variable selection. The true-flop model is a linear probability model: its coefficients are changes in the probability of a flop. Reference groups: attackers, Premier League, players from tracked leagues.
+
+\begin{table}[H]
+\centering
+\caption{Model fit}
+\resizebox{\textwidth}{!}{\input{tables/model_fit.tex}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Coefficients. Value created in EUR millions; true flop as a probability (0--1)}
+\resizebox{\textwidth}{!}{\input{tables/model_coefficients.tex}}
+\end{table}
+
+%CARLO-REVIEW
+Holding the other predictors fixed, each extra \EUR1m of fee goes with \EUR0.18m less value created, each extra \EUR1m of premium with \EUR0.26m less, and each extra year of age with \EUR1.04m less. In the flop model, signings to LaLiga, Ligue 1 and the Bundesliga have a 6--8 point lower flop probability than Premier League signings, and defenders and midfielders 5--7 points lower than attackers. 112 of the flop model's fitted probabilities (3.0\%) fall below 0 and none above 1, a known weakness of linear probability models. Both models explain little of the variation (R$^2$ = 0.135 and 0.057), consistent with the weak correlations.
+
+%=====================================================================
+\section{Limitations}
+\begin{itemize}
+  \item Market values are Transfermarkt's crowd-informed estimates, not real prices; value created is value on paper, not money from sales.
+  \item No passing, tackling or save statistics: FBref removed its advanced Opta statistics in January 2026, and StatsBomb's free data cover only one big-five season (2015/16). Key contributions therefore use goals, assists and clean sheets only.
+  \item 394 signings (8\%) came from leagues the data do not track, so their previous-12-month statistics are missing (recorded as 0 and flagged).
+  \item Signings after 2023/24 have no two-year outcome yet and are excluded from outcome analysis and models.
+  \item Linear models miss curved relationships (the flop rate by age is U-shaped) and the linear probability model can predict probabilities outside 0--1.
+  \item Signings made while a club was in the second division are excluded (e.g.\ Leicester's Riyad Mahrez in January 2014).
+  \item Position comes from the player's latest profile, not necessarily his position at signing. Whether fees include add-ons is undocumented.
+  \item Squad market value counts players listed at the club on 1 September; how loaned-out players are listed is undocumented.
+\end{itemize}
+
+%=====================================================================
+\section{Next steps and prescriptive proposal}\label{sec:next}
+%CARLO-REVIEW
+\begin{itemize}
+  \item \textbf{Shortlist tool.} For each target, combine the predicted value created and flop probability with the asking fee; rank targets by expected value created per euro and choose the best set that fits the transfer budget and fills the squad's position needs (a simple optimization).
+  \item \textbf{Better contribution measures.} Add defensive and passing statistics if a licensed source becomes available.
+  \item \textbf{Further research.} Defenders are cheaper and gain value more often than attackers. Would a squad built on defensive value, playing mostly on the counterattack, win as much? This needs match results and tactical data that this study does not use.
+\end{itemize}
+
+%=====================================================================
+\section{AI-use disclosure}
+I used Claude (Anthropic) as a planning partner and coding assistant. Claude wrote and ran the R code under my direction, drafted documentation, and drafted parts of this report from my notes; I made every scope, cleaning and interpretation decision and reviewed all text. Every prompt, with what the assistant did and where I corrected it, is logged in \texttt{documentation/prompt\_log.md}.
+
+\end{document}
