@@ -311,3 +311,8 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What it did:** Put his answers into documentation/postmortem.md word for word under the six questions and "Overall", left the ratings table for him, and added an index of where each moment he mentions sits in the prompt log. Drafted the postmortem slide from his own sentences (strong: data check plus pipeline and replication; weak: unsupported claims; would do differently: check every claim against the numbers). Rebuilt the slides zip. Note: "a premium doubles the risk" does not appear in prompt_log.md (it may have been said in the project chat), so it has no log reference.
 **Files:** documentation/postmortem.md, presentation/slides.tex, presentation/overleaf_slides_upload.zip, documentation/prompt_log.md
 **Note:** KEY
+
+### 2026-12-20 4:42 PM PT · Added for traceability: "a premium doubles the risk" (Dec 19, project chat)
+**What happened:** On 2026-12-19, during the figure 4 / fee-premium discussion in the project chat (not in this coding session, so it was not logged at the time), the assistant said that paying a premium "doubles the risk" of a flop. After checking the data, this was corrected: the premium's link with flops depends heavily on fee size (under €5m the flop rate goes from 12% to 37% across premium groups; at €5m or more only from 13% to 19%), which is why figure 4 splits by fee size. Logged now, from the project assistant's account, so the claim cited in Carlo's postmortem can be traced.
+**Files:** documentation/prompt_log.md
+**Note:** ASSIST-ERR
