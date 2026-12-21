@@ -24,10 +24,11 @@ Pick a topic you already know something about, because that's the only way you'l
 I would give my assistant an A+, and I would definitely use it the same way again. The tasks that leaned on it the most, it completed fabulously, and it was crucial for work I couldn't have done by myself. One of my own calls I'm glad I made was insisting on "squad market value" instead of "budget." Club budgets are private, and we could have only found them for the 30 or so richest clubs, which would have left out a lot of teams in the top 5 leagues. Calling squad market value a "budget" would also be inaccurate, because a squad could be worth €300m while the club only has a €100m budget. Those are two completely different things.
 
 ## Ratings by task
-_Carlo to fill in._
+_Carlo's ratings, in his words._
 
 | Task | Rating | Evidence (prompt log moment) | What I had to supply or catch |
 |---|---|---|---|
+| 1. Brainstorming research questions | Strong partner. It came up with ideas that match my stated interests perfectly but still gave me enough room to make them my own | Dec 12 12:22 PM (four candidate questions from my background), 12:25 PM (topic chosen) | I kept the general idea |
 
 ## Where these moments are in the prompt log
 | Moment | Date | Log tag |
