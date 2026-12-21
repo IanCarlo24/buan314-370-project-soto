@@ -327,3 +327,8 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Prompt:** (from the project assistant: run the course's Prompt 13.2 on Carlo's ratings and answers)
 **What it did:** Wrote documentation/postmortem_check.md: for each of Carlo's 15 ratings, the log entries that support it and the ones that point the other way, plus the claims in his six answers that have nothing in the record behind them. Lists only; nothing in his postmortem was changed.
 **Files:** documentation/postmortem_check.md, documentation/prompt_log.md
+
+### 2026-12-20 5:22 PM PT · Added for traceability: wrong country examples for untracked leagues (Dec 20 ~4:00 PM, project chat)
+**What happened:** Around 4:00 PM on 2026-12-20, in the project chat (not this coding session, so not logged at the time), the assistant gave Austria, Switzerland, Croatia and Scandinavia as examples of the untracked-league group. Austria, Switzerland and Scandinavia are among the 31 tracked top flights. The data check that day showed the untracked group (n = 305 signings) is mostly reserve/youth teams and European lower divisions, plus some South American clubs. Logged now, from the project assistant's account, so the claim in Carlo's postmortem can be traced.
+**Files:** documentation/prompt_log.md
+**Note:** ASSIST-ERR

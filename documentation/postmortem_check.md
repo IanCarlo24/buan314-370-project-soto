@@ -27,7 +27,7 @@ For each of Carlo's ratings: log entries that support it and log entries that po
 | Answer | Claim | What the record shows |
 |---|---|---|
 | 2 | It said "a premium doubles the risk" | Not in the original log. Added on Dec 20 4:42 PM from the project assistant's account of the Dec 19 project chat |
-| 2 | It "gave the wrong country examples for untracked leagues" | No entry. The Dec 20 3:54 PM entry records Carlo's "outside Europe" being corrected; wrong country examples from the assistant are not logged (project chat) |
+| 2 | It "gave the wrong country examples for untracked leagues" | Not in the original log. Added on Dec 20 5:22 PM from the project assistant's account of the Dec 20 ~4:00 PM project chat (ASSIST-ERR) |
 | 2 | "It caught itself more once I started pushing back" | No entry compares the error rate before and after his pushback |
 | 4 | Early prompts were very specific and challenged the assistant; later he gave it more freedom | Partly: Dec 19 5:35, 5:45 and 6:00 PM entries read "no new prompt; next step from the agreed plan". No count of challenges over time |
 | 5 | "I can now define a flop… question the first picture the data gives me" | Self-assessment; no record either way |
