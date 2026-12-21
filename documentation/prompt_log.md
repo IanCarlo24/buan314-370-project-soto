@@ -316,3 +316,8 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What happened:** On 2026-12-19, during the figure 4 / fee-premium discussion in the project chat (not in this coding session, so it was not logged at the time), the assistant said that paying a premium "doubles the risk" of a flop. After checking the data, this was corrected: the premium's link with flops depends heavily on fee size (under €5m the flop rate goes from 12% to 37% across premium groups; at €5m or more only from 13% to 19%), which is why figure 4 splits by fee size. Logged now, from the project assistant's account, so the claim cited in Carlo's postmortem can be traced.
 **Files:** documentation/prompt_log.md
 **Note:** ASSIST-ERR
+
+### 2026-12-20 4:55 PM PT · Postmortem evidence (Prompt 13.1)
+**Prompt:** (from the project assistant: run the course's Prompt 13.1 on the logs for Carlo's postmortem) and Carlo: "list all the task so I can give them a rating"
+**What it did:** Listed the project's tasks for Carlo to rate. Wrote documentation/postmortem_evidence.md: for each of the 15 course tasks, counts and dated examples from prompt_log.md, wrangling_log.md and git history (prompts, corrections, first-try failures, errors Carlo caught, times sent back). Writes "no record" where the logs are silent; no ratings. Added an early (Dec 12) and a late (Dec 20) prompt on a similar task, verbatim.
+**Files:** documentation/postmortem_evidence.md, documentation/prompt_log.md
