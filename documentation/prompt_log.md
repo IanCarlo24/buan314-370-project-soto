@@ -332,3 +332,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What happened:** Around 4:00 PM on 2026-12-20, in the project chat (not this coding session, so not logged at the time), the assistant gave Austria, Switzerland, Croatia and Scandinavia as examples of the untracked-league group. Austria, Switzerland and Scandinavia are among the 31 tracked top flights. The data check that day showed the untracked group (n = 305 signings) is mostly reserve/youth teams and European lower divisions, plus some South American clubs. Logged now, from the project assistant's account, so the claim in Carlo's postmortem can be traced.
 **Files:** documentation/prompt_log.md
 **Note:** ASSIST-ERR
+
+### 2026-12-20 5:25 PM PT · Final check of Carlo's PDFs
+**Prompt:** (Carlo sent both PDFs from Overleaf: report, 15 pages; slides, 19 pages)
+**What it did:** Read both. Report: all numbers match the current tables (113 clubs, 1.6 to 2.2 times, 45 of 56 (80%), Table 2 post-fix); saved as report/static/report.pdf and linked in the README. Slides: slide 9 (figure 5: "1.6 to 2.1 times", 115 clubs) and slide 10 (club table: Lille 43/+€329m/213%, Frankfurt 52/+€349m/194%, Dortmund 43/+€377m/89%, "45 of 58 (78%)") still show the numbers from before the club-ID fix, because his Overleaf slides project was uploaded before it. The repo slides already have the fixed numbers; set the postmortem slide title to his verdict and rebuilt the slides zip for a fresh upload. Slides PDF not added until it is recompiled.
+**Files:** report/static/report.pdf, README.md, presentation/slides.tex, presentation/overleaf_slides_upload.zip, documentation/prompt_log.md
+**Note:** ASSIST-ERR (stale slides: the 1:15 PM zip rebuild after the club-ID fix was not followed by a re-upload instruction)

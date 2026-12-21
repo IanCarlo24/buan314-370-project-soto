@@ -8,9 +8,9 @@ A sporting director's view of transfer spending: which kinds of signings, and wh
 ## Deliverables
 | Deliverable | Link |
 |---|---|
-| Static report (PDF) | _TBD: report/static/ (source: [main.tex](report/static/main.tex); upload overleaf_upload.zip to Overleaf to compile)_ |
+| Static report (PDF) | [report/static/report.pdf](report/static/report.pdf) (source: [main.tex](report/static/main.tex), compiled in Overleaf from overleaf_upload.zip) |
 | Interactive report | https://iancarlo24.github.io/buan314-370-project-soto/ |
-| Slides (PDF) | _TBD: presentation/ (source: [slides.tex](presentation/slides.tex); upload overleaf_slides_upload.zip to Overleaf to compile)_ |
+| Slides (PDF) | _To be added: presentation/slides.pdf (source: [slides.tex](presentation/slides.tex); upload overleaf_slides_upload.zip to Overleaf to compile)_ |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
 | Proposal | [documentation/proposal.md](documentation/proposal.md) |
 
