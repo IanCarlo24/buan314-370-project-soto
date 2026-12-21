@@ -322,3 +322,8 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **What it did:** Listed the project's tasks for Carlo to rate. Wrote documentation/postmortem_evidence.md: for each of the 15 course tasks, counts and dated examples from prompt_log.md, wrangling_log.md and git history (prompts, corrections, first-try failures, errors Carlo caught, times sent back). Writes "no record" where the logs are silent; no ratings. Added an early (Dec 12) and a late (Dec 20) prompt on a similar task, verbatim.
 **Files:** documentation/postmortem_evidence.md, documentation/prompt_log.md
 - Follow-up (5:16 PM PT): Carlo sent his ratings for all 15 tasks (9 strong partner, 5 useful with supervision, 1 left more to be desired: the LaTeX report). Put them into postmortem.md word for word, with an Evidence column pointing to prompt-log entries. **Note:** KEY
+
+### 2026-12-20 5:20 PM PT · Postmortem check (Prompt 13.2)
+**Prompt:** (from the project assistant: run the course's Prompt 13.2 on Carlo's ratings and answers)
+**What it did:** Wrote documentation/postmortem_check.md: for each of Carlo's 15 ratings, the log entries that support it and the ones that point the other way, plus the claims in his six answers that have nothing in the record behind them. Lists only; nothing in his postmortem was changed.
+**Files:** documentation/postmortem_check.md, documentation/prompt_log.md
