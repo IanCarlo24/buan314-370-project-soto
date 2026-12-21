@@ -305,3 +305,9 @@ Follow-up (same prompt): added the three model figures to the HTML page (predict
 **Files:** documentation/prompt_log.md
 **Note:** PUSHBACK (bullet 3)
 - Follow-up (3:57 PM PT): Carlo sent his final recommendation bullets (bullet 1 reworded after the "outside Europe" check: "clubs outside the 31 top-flight leagues in our data, mostly lower divisions and reserve teams", with his own valuation-history caveat). Checked all numbers (16% vs 28% is ≥1,000 vs <1,000 prior minutes). Put them in slides.tex word for word, with a slide title summarising his bullets for him to approve. **Note:** KEY; PUSHBACK ("outside Europe" corrected after a data check: the untracked group is mostly European lower divisions and reserve teams; 1,000-minute rule verified: 16% vs 28%)
+
+### 2026-12-20 4:41 PM PT · Postmortem
+**Prompt:** (Carlo's full postmortem: answers to the six questions plus "Overall", in the thread)
+**What it did:** Put his answers into documentation/postmortem.md word for word under the six questions and "Overall", left the ratings table for him, and added an index of where each moment he mentions sits in the prompt log. Drafted the postmortem slide from his own sentences (strong: data check plus pipeline and replication; weak: unsupported claims; would do differently: check every claim against the numbers). Rebuilt the slides zip. Note: "a premium doubles the risk" does not appear in prompt_log.md (it may have been said in the project chat), so it has no log reference.
+**Files:** documentation/postmortem.md, presentation/slides.tex, presentation/overleaf_slides_upload.zip, documentation/prompt_log.md
+**Note:** KEY

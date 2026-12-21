@@ -230,11 +230,11 @@ These are tendencies, not guarantees: the models explain only 5.7 to 13.5\% of o
 \end{frame}
 
 \begin{frame}{Working with an AI assistant: [your one-line verdict]}
-%CARLO-REVIEW: write these yourself, each with the prompt-log moment that shows it
+%CARLO-WRITTEN (sentences taken from Carlo's postmortem)
 \begin{itemize}
-  \item \textbf{Strong partner:} [task] --- [prompt-log moment]
-  \item \textbf{Left more to be desired:} [task] --- [prompt-log moment]
-  \item \textbf{What I would do differently:} [one sentence]
+  \item \textbf{Strongest partner:} checking the data before I committed to the topic. It also built the whole R pipeline, and a replication test from a fresh clone matched all 29 output files.
+  \item \textbf{Left the most to be desired:} the unsupported claims, like Brighton creating ``about twice'' its squad market value. I had to keep asking questions so it would rethink the data.
+  \item \textbf{What I would do differently:} let it carry the technical work, but check every claim it makes against the numbers myself.
 \end{itemize}
 \src{Every prompt is logged in documentation/prompt\_log.md.}
 \end{frame}
